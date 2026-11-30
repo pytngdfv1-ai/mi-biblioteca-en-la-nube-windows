@@ -1,5 +1,45 @@
 [
  {
+  "v": "2.6",
+  "titulo": "La lupa busca también en Discografías",
+  "agrega": [
+   "El buscador general (lupa) ahora incluye una sección «En discografías»: discos y temas de las discografías de tus artistas, con ✓ si ya los tienes o ✗ si te faltan; al tocar abre Discografías"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.5",
+  "titulo": "Pegar o subir datos",
+  "agrega": [
+   "Información del disco → «Pegar o subir datos»: pega o sube un resumen «Campo: valor» (de Gemini, ChatGPT, Claude…), muestra valor actual → nuevo y al confirmar lo guarda al instante en la ficha"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.4",
+  "titulo": "Historial de «Completar datos»",
+  "agrega": [
+   "Agente → Duplicados → «Completados desde la app»: lista lo que el botón «Completar datos» rellenó en cada disco (año, sello, géneros), con fecha y fuentes"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.3",
+  "titulo": "Completar datos desde la ficha del disco",
+  "agrega": [
+   "Botón «Completar datos (agente)» junto a «Editar nombres»: busca año, sello y géneros del disco (iTunes, Deezer, MusicBrainz) y completa lo que falta; sirve también para discos fuera de la nube (guarda el año)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.2",
+  "titulo": "Agente local: Completar este disco",
+  "agrega": [
+   "Información del disco → «Completar este disco»: busca año, sello y géneros con iTunes, Deezer y MusicBrainz (uno a la vez, solo cuando lo pides) y llena solo lo que falta; toma el año más antiguo y lo guarda en la nube"
+  ],
+  "quita": []
+ },
+ {
   "v": "2.1",
   "titulo": "Carpetas sin audio",
   "agrega": [

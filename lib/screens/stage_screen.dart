@@ -38,6 +38,7 @@ import 'agent_objects_screen.dart';
 import 'info_screen.dart';
 import 'lyrics_sheet.dart';
 import 'move_dialog.dart';
+import 'completar_disco.dart';
 import 'play_error.dart';
 
 /// Disco sacado de la caja: tornamesa arriba, carátula abajo.
@@ -1126,6 +1127,15 @@ class DetailSheet extends StatelessWidget {
                           ..pop();
                       }
                     },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_fix_high),
+                    label: const Text('Completar datos (agente)'),
+                    onPressed: () => completarDisco(context, store, v),
                   ),
                 ),
                 const SizedBox(height: 8),

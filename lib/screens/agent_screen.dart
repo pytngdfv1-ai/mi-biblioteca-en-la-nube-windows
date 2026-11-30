@@ -15,6 +15,7 @@ import '../models/vinyl.dart';
 import 'info_screen.dart';
 import 'mal_ubicados_screen.dart';
 import 'sin_audio_screen.dart';
+import 'completados_screen.dart';
 
 /// Todo lo del agente de la nube: resumen, pendientes, duplicados, historial, tareas y ejecutar.
 class AgentScreen extends StatefulWidget {
@@ -305,6 +306,11 @@ class _AgentScreenState extends State<AgentScreen> {
           icon: const Icon(Icons.delete_sweep_outlined),
           label: const Text('Mal ubicados: borrar varios'),
           onPressed: _acc == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => MalUbicadosScreen(acc: _acc!))),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.history),
+          label: const Text('Completados desde la app'),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CompletadosScreen())),
         ),
         FilledButton.tonalIcon(
           icon: const Icon(Icons.folder_off_outlined),

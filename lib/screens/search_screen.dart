@@ -7,6 +7,7 @@ import '../theme.dart';
 import '../widgets/cover_art.dart';
 import '../data/cajon.dart';
 import 'crate_screen.dart';
+import 'discografias_screen.dart';
 import 'library_actions.dart';
 
 /// Buscador general: discos por artista o título, y temas por nombre.
@@ -40,10 +41,52 @@ class _SearchScreenState extends State<SearchScreen> {
   /// Índice del agente (sello, país, géneros, letras) por artista|título.
   Map<String, Map<String, dynamic>> _extra = {};
 
+  /// Álbumes de las discografías (agente 3D): {artista, titulo, año, tengo, temas}.
+  List<Map<String, dynamic>> _disco = [];
+
   @override
   void initState() {
     super.initState();
     _loadExtra();
+    _loadDisco();
+  }
+
+  Future<void> _loadDisco() async {
+    try {
+      final j = await AgentFiles.readJson('discografias.json', dir: '_agente3d');
+      final out = <Map<String, dynamic>>[];
+      for (final a in (j?['artistas'] as List? ?? const [])) {
+        if (a is! Map) continue;
+        for (final al in (a['albumes'] as List? ?? const [])) {
+          if (al is Map) out.add({'artista': '${a['artista']}', 'titulo': '${al['titulo']}', 'año': al['año'], 'tengo': al['tengo'], 'temas': al['temas'] ?? const []});
+        }
+      }
+      if (mounted && out.isNotEmpty) setState(() => _disco = out);
+    } catch (_) {}
+  }
+
+  /// Discos y temas de las discografías que coinciden con la búsqueda.
+  List<(String, String, String, bool)> _searchDisco() {
+    final words = _n(_q).split(' ').where((w) => w.isNotEmpty).toList();
+    if (words.isEmpty) return const [];
+    bool all(String hay) => words.every(hay.contains);
+    final out = <(String, String, String, bool)>[];
+    for (final a in _disco) {
+      final tengo = a['tengo'] == true || (a['tengo'] is num && (a['tengo'] as num) > 0);
+      final cab = '${a['artista']} · ${a['titulo']}${a['año'] != null && a['año'] != 0 ? ' (${a['año']})' : ''}';
+      if (all(_n('${a['artista']} ${a['titulo']}'))) {
+        out.add(('Disco', cab, '', tengo));
+      } else {
+        for (final t in (a['temas'] as List)) {
+          if (all(_n('$t ${a['artista']}'))) {
+            out.add(('Tema', '$t', cab, tengo));
+            break;
+          }
+        }
+      }
+      if (out.length >= 40) break;
+    }
+    return out;
   }
 
   Future<void> _loadExtra() async {
@@ -125,6 +168,7 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final (discs, tracks, lyrics) = _search();
+    final dis = _searchDisco();
     return Scaffold(
       backgroundColor: AppColors.ink,
       appBar: AppBar(
@@ -157,7 +201,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     textAlign: TextAlign.center, style: TextStyle(color: Colors.white60)),
               ),
             )
-          : (discs.isEmpty && tracks.isEmpty && lyrics.isEmpty)
+          : (discs.isEmpty && tracks.isEmpty && lyrics.isEmpty && dis.isEmpty)
               ? const Center(child: Text('Sin resultados', style: TextStyle(color: Colors.white60)))
               : ListView(
                   children: [
@@ -187,6 +231,15 @@ class _SearchScreenState extends State<SearchScreen> {
                         subtitle: Text(l.frag, maxLines: 2, overflow: TextOverflow.ellipsis),
                         trailing: const Icon(Icons.lyrics_outlined),
                         onTap: () => _showInLibrary(l.v),
+                      ),
+                    if (dis.isNotEmpty) _head('En discografías (${dis.length})'),
+                    for (final d in dis)
+                      ListTile(
+                        leading: Icon(d.$4 ? Icons.check_circle : Icons.cancel_outlined, color: d.$4 ? Colors.greenAccent : Colors.white38),
+                        title: Text(d.$2, maxLines: 1, overflow: TextOverflow.ellipsis),
+                        subtitle: Text('${d.$1}${d.$3.isEmpty ? '' : ' de ${d.$3}'} · ${d.$4 ? 'ya lo tienes' : 'te falta'}',
+                            maxLines: 2, overflow: TextOverflow.ellipsis),
+                        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => DiscografiasScreen(store: widget.store))),
                       ),
                   ],
                 ),
