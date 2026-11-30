@@ -53,6 +53,28 @@ class LyricsService {
     return '${a.toRadixString(16)}${b.toRadixString(16)}';
   }
 
+  /// Guarda una letra puesta a mano (pegada o subida) como la de este tema: pisa la caché y la de LRCLIB.
+  static Future<void> save(String artist, String title, Lyrics l) async {
+    final f = await _file(artist, title);
+    await f.writeAsString(jsonEncode(l.toJson()));
+  }
+
+  /// Lee un .md/.lrc/.txt: usa la sección «## Letra» si existe. Si trae [mm:ss.xx] es sincronizada.
+  /// Devuelve (letra, texto para guardar en la nube, es .lrc).
+  static (Lyrics, String, bool) parseText(String raw) {
+    var t = raw.replaceAll('\r', '');
+    final h = RegExp(r'^#{1,6}\s*letra\s*$', caseSensitive: false, multiLine: true).firstMatch(t);
+    if (h != null) {
+      t = t.substring(h.end);
+      final fin = RegExp(r'^#{1,6}\s', multiLine: true).firstMatch(t);
+      if (fin != null) t = t.substring(0, fin.start);
+    }
+    t = t.replaceAll(RegExp(r'^\s*```\w*\s*$', multiLine: true), '').trim();
+    final l = _parse({'syncedLyrics': t, 'plainLyrics': ''}) ?? const Lyrics('', []);
+    if (l.synced.isNotEmpty) return (l, t, true);
+    return (Lyrics(t, const []), t, false);
+  }
+
   /// Letra del tema, de la caché o de LRCLIB. null si no hay (o sin internet).
   static Future<Lyrics?> get(String artist, String title, {String? album, int? seconds}) async {
     File? f;

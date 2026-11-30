@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/album_json.dart';
 import '../data/completados.dart';
+import 'dart:convert';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'pegar_datos_dialog.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../data/disc_lookup.dart';
 import '../data/lyrics.dart';
 import '../data/vinyl_store.dart';
@@ -36,6 +40,7 @@ class _InfoScreenState extends State<InfoScreen> {
   final _keys = <String, GlobalKey>{};
   late final AlbumJson? _aj = AlbumJson.of(widget.vinyl);
   Map<String, dynamic> _j = {};
+  List<String> _sinLetra = []; // temas que aún no tienen letra en la nube (tras «Completar»)
   bool _loading = true;
   bool _dirty = false;
   bool _saving = false;
@@ -129,9 +134,14 @@ class _InfoScreenState extends State<InfoScreen> {
       n++;
     }
     if (!mounted) return;
+    setState(() => _step = 'Letras…');
+    final nl = await _guardarLetras();
+    if (!mounted) return;
     setState(() => _completing = false);
+    if (nl > 0) n += nl;
     if (n > 0) {
       await _save();
+      if (nl > 0) lleno['letras'] = '$nl guardadas';
       await Completados.add(artist, album, lleno, d.sources, true);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Completado ($n): ${d.sources.join(', ')}')));
@@ -195,8 +205,129 @@ class _InfoScreenState extends State<InfoScreen> {
     }
     if (v.coverUrl == null) out.add('portada');
     final l = (_j['archivos'] as Map?)?['letras'] as Map?;
-    if (l != null && ((l['sincronizadas'] ?? 0) as num) + ((l['texto'] ?? 0) as num) == 0) out.add('letras');
+    if (_sinLetra.isNotEmpty || (l != null && ((l['sincronizadas'] ?? 0) as num) + ((l['texto'] ?? 0) as num) == 0)) out.add('letras');
     return out;
+  }
+
+  static String _stemOf(String file) => file.contains('.') ? file.substring(0, file.lastIndexOf('.')) : file;
+
+  /// Guarda en la nube (Letras/<tema>.lrc|.txt) la letra de cada tema que aún no la tiene
+  /// (la de LRCLIB o la pegada a mano) y actualiza el conteo de la ficha. Devuelve cuántas guardó.
+  Future<int> _guardarLetras() async {
+    final aj = _aj;
+    if (aj == null || v.trackUrls.isEmpty) return 0;
+    var have = <String>{};
+    try {
+      have = (await aj.client.browse([...aj.dir, 'Letras'])).where((e) => !e.isDir).map((e) => e.name.toLowerCase()).toSet();
+    } catch (_) {}
+    var guardadas = 0;
+    final faltan = <String>[];
+    var sync = 0, txt = 0;
+    for (var i = 0; i < v.trackUrls.length && i < v.tracks.length; i++) {
+      final stem = _stemOf(aj.client.relSegments(v.trackUrls[i]).last);
+      if (have.contains('${stem.toLowerCase()}.lrc')) {
+        sync++;
+        continue;
+      }
+      if (have.contains('${stem.toLowerCase()}.txt')) {
+        txt++;
+        continue;
+      }
+      final l = await LyricsService.get(v.artist, v.tracks[i], album: v.single ? null : v.title);
+      if (l == null || l.isEmpty) {
+        faltan.add(v.tracks[i]);
+        continue;
+      }
+      final esLrc = l.hasSynced;
+      final texto = esLrc
+          ? l.synced.map((e) {
+              final m = e.at.inMilliseconds;
+              final mm = (m ~/ 60000).toString().padLeft(2, '0');
+              final ss = ((m % 60000) / 1000).toStringAsFixed(2).padLeft(5, '0');
+              return '[$mm:$ss] ${e.text}';
+            }).join('\n')
+          : l.plain;
+      try {
+        final ok = await aj.client.putBytes([...aj.dir, 'Letras'], '$stem.${esLrc ? 'lrc' : 'txt'}',
+            Uint8List.fromList(utf8.encode(texto)), type: 'text/plain');
+        if (ok) {
+          guardadas++;
+          esLrc ? sync++ : txt++;
+        } else {
+          faltan.add(v.tracks[i]);
+        }
+      } catch (_) {
+        faltan.add(v.tracks[i]);
+      }
+    }
+    final arch = Map<String, dynamic>.from((_j['archivos'] as Map?) ?? const {});
+    arch['letras'] = {'sincronizadas': sync, 'texto': txt};
+    _j['archivos'] = arch;
+    try {
+      await aj.save({'archivos': arch});
+    } catch (_) {}
+    if (mounted) setState(() => _sinLetra = faltan);
+    return guardadas;
+  }
+
+  /// Pegar o subir la letra de un tema (formato .md de una IA, .lrc o texto) y guardarla al instante.
+  Future<void> _pegarLetra(int i) async {
+    final ctl = TextEditingController();
+    final title = v.tracks[i];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dc) => StatefulBuilder(builder: (dc, set) {
+        final r = ctl.text.trim().isEmpty ? null : LyricsService.parseText(ctl.text);
+        return AlertDialog(
+          title: Text('Letra: $title'),
+          content: SingleChildScrollView(
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              TextField(
+                controller: ctl,
+                minLines: 5,
+                maxLines: 10,
+                onChanged: (_) => set(() {}),
+                decoration: const InputDecoration(border: OutlineInputBorder(), hintText: 'Pega la letra o el archivo .md / .lrc'),
+              ),
+              TextButton.icon(
+                icon: const Icon(Icons.upload_file),
+                label: const Text('Elegir archivo'),
+                onPressed: () async {
+                  final f = await FilePicker.platform.pickFiles(type: FileType.any, withData: true);
+                  final b = f?.files.single.bytes;
+                  if (b != null) {
+                    ctl.text = utf8.decode(b, allowMalformed: true);
+                    set(() {});
+                  }
+                },
+              ),
+              if (r != null)
+                Text('${r.$1.plain.split('\n').where((x) => x.trim().isNotEmpty).length} líneas${r.$3 ? ' · sincronizada (.lrc)' : ''}',
+                    style: const TextStyle(color: Colors.white60)),
+            ]),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dc, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: r == null ? null : () => Navigator.pop(dc, true), child: const Text('Guardar')),
+          ],
+        );
+      }),
+    );
+    if (ok != true) return;
+    final (l, texto, esLrc) = LyricsService.parseText(ctl.text);
+    await LyricsService.save(v.artist, title, l);
+    var nube = false;
+    if (_aj != null && i < v.trackUrls.length) {
+      try {
+        final file = _aj!.client.relSegments(v.trackUrls[i]).last;
+        final stem = file.contains('.') ? file.substring(0, file.lastIndexOf('.')) : file;
+        nube = await _aj!.client.putBytes([..._aj!.dir, 'Letras'], '$stem.${esLrc ? 'lrc' : 'txt'}',
+            Uint8List.fromList(utf8.encode(texto)), type: 'text/plain');
+      } catch (_) {}
+    }
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(nube ? 'Letra guardada en la app y en la nube' : 'Letra guardada en la app')));
+    }
   }
 
   void _lyric(String title) {
@@ -284,6 +415,14 @@ class _InfoScreenState extends State<InfoScreen> {
                     label: Text(_completing ? _step : 'Completar este disco'),
                   ),
                 ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: OutlinedButton.icon(
+                  onPressed: () => launchUrl(Uri.parse('https://share.gemini.google/iSkcx8BWJlJG'), mode: LaunchMode.externalApplication),
+                  icon: const Icon(Icons.auto_awesome),
+                  label: const Text('Herramienta Gemini (datos y letras)'),
+                ),
+              ),
               if (_aj != null)
                 Align(
                   alignment: Alignment.centerLeft,
@@ -296,7 +435,7 @@ class _InfoScreenState extends State<InfoScreen> {
                     for (final f in falta)
                       ActionChip(
                         avatar: const Icon(Icons.close, color: Colors.redAccent, size: 16),
-                        label: Text('Falta: $f'),
+                        label: Text(f == 'letras' && _sinLetra.isNotEmpty ? 'Faltan letras: ${_sinLetra.take(4).join(', ')}${_sinLetra.length > 4 ? ' y ${_sinLetra.length - 4} más' : ''}' : 'Falta: $f'),
                         onPressed: () {
                           final ctx = _keys[f]?.currentContext;
                           if (ctx != null) Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 300), alignment: .1);
@@ -326,11 +465,18 @@ class _InfoScreenState extends State<InfoScreen> {
                   subtitle: i < temas.length && temas[i]['duracion_ms'] != null
                       ? Text(_dur((temas[i]['duracion_ms'] as num).toInt()))
                       : null,
-                  trailing: IconButton(
-                    tooltip: 'Ver letra',
-                    icon: const Icon(Icons.lyrics_outlined),
-                    onPressed: () => _lyric(v.tracks[i]),
-                  ),
+                  trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                    IconButton(
+                      tooltip: 'Pegar o subir letra',
+                      icon: const Icon(Icons.content_paste),
+                      onPressed: () => _pegarLetra(i),
+                    ),
+                    IconButton(
+                      tooltip: 'Ver letra',
+                      icon: const Icon(Icons.lyrics_outlined),
+                      onPressed: () => _lyric(v.tracks[i]),
+                    ),
+                  ]),
                 ),
             ]),
     );

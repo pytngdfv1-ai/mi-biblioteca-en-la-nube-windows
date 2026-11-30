@@ -1,5 +1,37 @@
 [
  {
+  "v": "3.0",
+  "titulo": "Enlace a la herramienta Gemini",
+  "agrega": [
+   "Información del disco → «Herramienta Gemini (datos y letras)»: abre la herramienta que, desde una captura, genera el .md de datos y letras para pegar aquí"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.9",
+  "titulo": "Letras guardadas en la nube",
+  "agrega": [
+   "«Completar este disco» ahora guarda en la nube (Letras/) la letra de cada tema que aún no la tiene, la que ya ves de LRCLIB o la pegada, y actualiza la ficha: el aviso «Falta: letras» desaparece; si quedan temas sin letra, dice cuáles"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.8",
+  "titulo": "Si un tema se movió, lo encuentra solo",
+  "agrega": [
+   "Si al reproducir Koofr responde 404 (el agente movió o copió el tema), la app sincroniza la biblioteca al instante, busca el tema por nombre en los discos del mismo artista y lo reproduce desde su nueva ubicación"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.7",
+  "titulo": "Pegar o subir letras",
+  "agrega": [
+   "Información del disco → en cada tema, botón «Pegar o subir letra»: acepta el .md de una IA (sección «## Letra»), un .lrc sincronizado o texto; se guarda al instante en la app y, si el disco está en la nube, en Letras/<tema>.lrc|.txt"
+  ],
+  "quita": []
+ },
+ {
   "v": "2.6",
   "titulo": "La lupa busca también en Discografías",
   "agrega": [
