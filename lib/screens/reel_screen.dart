@@ -11,6 +11,7 @@ import '../audio/player_service.dart';
 import '../models/vinyl.dart';
 import '../widgets/cover_tint.dart';
 import '../theme.dart';
+import 'play_error.dart';
 
 /// Reproductor de cinta abierta (carrete): reproduce cualquier álbum o suelto.
 class ReelScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _ReelScreenState extends State<ReelScreen> with SingleTickerProviderStateM
       await _ps.start(widget.vinyl);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo reproducir')));
+        showPlayError(context, widget.vinyl);
       }
     }
   }

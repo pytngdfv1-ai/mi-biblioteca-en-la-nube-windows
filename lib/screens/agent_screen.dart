@@ -13,6 +13,10 @@ import '../data/koofr_settings.dart';
 import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
 import 'info_screen.dart';
+import 'mal_ubicados_screen.dart';
+import 'sin_audio_screen.dart';
+import 'completados_screen.dart';
+import 'dudas_screen.dart';
 
 /// Todo lo del agente de la nube: resumen, pendientes, duplicados, historial, tareas y ejecutar.
 class AgentScreen extends StatefulWidget {
@@ -133,7 +137,7 @@ class _AgentScreenState extends State<AgentScreen> {
       length: 6,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Agente'),
+          title: const Text('Centro de agentes'),
           actions: [IconButton(tooltip: 'Actualizar', icon: const Icon(Icons.refresh), onPressed: _load)],
           bottom: const TabBar(isScrollable: true, tabs: [
             Tab(text: 'Resumen'),
@@ -197,6 +201,17 @@ class _AgentScreenState extends State<AgentScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => InfoScreen(vinyl: found!, focus: campo, store: widget.store)));
   }
 
+  /// Arma un texto con los álbumes por completar para pegarlo en un chat con Claude.
+  void _copiarParaClaude() {
+    final lista = _faltas.take(40).map((e) => '- ${e['artista']} – ${e['titulo']} (falta: ${(e['falta'] as List).join(', ')})').join('\n');
+    final txt = 'Completa los datos de estos álbumes de mi biblioteca (Mi Biblioteca). Busca en la web fuentes fiables (Wikipedia, MusicBrainz, Discogs) '
+        'y responde SOLO un JSON para agregar a agent/datos_manuales_web.json del repo pytngdfv1-ai/mi-biblioteca-agentes. '
+        'Cada elemento: {"artista":"","album":"","año":1980 (AÑO DE LA EDICIÓN ORIGINAL, no reediciones),"sello":"","generos":["",""],"fuente":""}. '
+        'Si no estás seguro de un dato, omítelo.\n\n$lista';
+    Clipboard.setData(ClipboardData(text: txt));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Copiado (${_faltas.length > 40 ? 40 : _faltas.length} álbumes). Pégalo en tu chat con Claude.')));
+  }
+
   Widget _pendientesTab() {
     final items = <String, List<(String, String)>>{};
     String? cur;
@@ -216,6 +231,13 @@ class _AgentScreenState extends State<AgentScreen> {
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
           child: Text('Por completar (${_faltas.length} álbumes) — toca para editar',
               style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.amber)),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(onPressed: _copiarParaClaude, icon: const Icon(Icons.smart_toy_outlined), label: const Text('Consultar a Claude (copiar lista)')),
+          ),
         ),
         for (final e in _faltas)
           ExpansionTile(
@@ -278,8 +300,34 @@ class _AgentScreenState extends State<AgentScreen> {
 
   Widget _duplicados() {
     final d = (_estado['duplicados'] as Map?)?.cast<String, dynamic>() ?? {};
-    if (d.isEmpty) return _msg('Nada por revisar.');
+    final top = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Wrap(spacing: 8, children: [
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.delete_sweep_outlined),
+          label: const Text('Mal ubicados: borrar varios'),
+          onPressed: _acc == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => MalUbicadosScreen(acc: _acc!))),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.history),
+          label: const Text('Completados desde la app'),
+          onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CompletadosScreen())),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.help_outline),
+          label: const Text('Dudas de los agentes'),
+          onPressed: _acc == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => DudasScreen(acc: _acc!))),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.folder_off_outlined),
+          label: const Text('Carpetas sin audio'),
+          onPressed: _acc == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => SinAudioScreen(acc: _acc!))),
+        ),
+      ]),
+    );
+    if (d.isEmpty) return ListView(children: [top, const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('Nada por revisar.')))]);
     return ListView(children: [
+      top,
       for (final e in d.entries)
         Card(
           margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
@@ -435,7 +483,7 @@ class _AgentScreenState extends State<AgentScreen> {
 
   // ---- Ejecutar ahora ----
   final _tokenCtl = TextEditingController();
-  final _repoCtl = TextEditingController(text: 'pytngdfv1-ai/vinyl-solutions');
+  final _repoCtl = TextEditingController(text: 'pytngdfv1-ai/mi-biblioteca-agentes');
   bool _dry = false;
   bool _tokenLoaded = false;
   String? _runMsg;
@@ -446,7 +494,9 @@ class _AgentScreenState extends State<AgentScreen> {
     _tokenLoaded = true;
     try {
       _tokenCtl.text = await _store.read(key: 'agent_gh_token') ?? '';
-      _repoCtl.text = await _store.read(key: 'agent_gh_repo') ?? _repoCtl.text;
+      final guardado = await _store.read(key: 'agent_gh_repo');
+      // Los agentes pasaron al repo mi-biblioteca-agentes: se migra el repo viejo guardado.
+      if (guardado != null && guardado.isNotEmpty && !guardado.endsWith('/vinyl-solutions')) _repoCtl.text = guardado;
       if (mounted) setState(() {});
     } catch (_) {}
   }
@@ -495,7 +545,7 @@ class _AgentScreenState extends State<AgentScreen> {
             .send();
       }
       setState(() => _ordenMsg = r.statusCode >= 200 && r.statusCode < 300
-          ? 'Pedido guardado. El agente lo toma en su corrida de la madrugada (una por día, 03:17) y verás el resultado al actualizar.'
+          ? 'Pedido guardado. El agente lo toma en su próxima revisión (cada 3 horas, en punto 00:47, 03:47, 06:47… hora de Uruguay) y verás el resultado al actualizar.'
           : 'No se pudo guardar el pedido (${r.statusCode}).');
     } catch (_) {
       setState(() => _ordenMsg = 'Sin conexión.');
@@ -508,7 +558,7 @@ class _AgentScreenState extends State<AgentScreen> {
       const Text('Pedir ejecución (sin token)', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
       const SizedBox(height: 6),
       const Text(
-        'Deja un pedido en tu nube; el agente lo toma en su corrida diaria de la madrugada (03:17 de Uruguay). No necesita nada más.',
+        'Deja un pedido en tu nube; el agente lo toma en su próxima revisión (cada 3 horas) o en la corrida diaria de las 03:17 (Uruguay). No necesita nada más.',
         style: TextStyle(color: Colors.white60, fontSize: 12),
       ),
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Solo probar (no escribe nada)'), value: _dry, onChanged: (v) => setState(() => _dry = v)),

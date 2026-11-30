@@ -1,5 +1,159 @@
 [
  {
+  "v": "3.3",
+  "titulo": "Buscar portada en línea",
+  "agrega": [
+   "Información del disco sin portada → «Buscar portada en línea»: muestra opciones de iTunes, Deezer y Cover Art Archive y guarda la elegida en la nube"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.2",
+  "titulo": "Instrumentales y letras de varios temas",
+  "agrega": [
+   "Temas instrumentales: se detectan por el título o se marcan con el piano; no cuentan como «faltan letras»",
+   "«Pegar letras de varios temas»: un solo .md o texto con el título de cada tema como encabezado",
+   "Aviso en la ficha cuando los nombres de los temas llevan el artista",
+   "Agentes: reintento flexible de artistas sin discografía (2 Minutos) y renombrado confirmado de temas"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.1",
+  "titulo": "Dudas de los agentes y campo Álbum",
+  "agrega": [
+   "Centro de agentes → «Dudas de los agentes»: elige una o varias, acepta una opción, escribe otro valor o descarta; el agente lo aplica solo; «Consultar a Claude» copia la lista",
+   "Temas sueltos: la ficha muestra «Tema» y el nuevo campo «Álbum al que pertenece»; «Completar este disco» lo busca solo",
+   "Los agentes publican sus dudas y guardan las respuestas en la nube"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.0",
+  "titulo": "Enlace a la herramienta Gemini",
+  "agrega": [
+   "Información del disco → «Herramienta Gemini (datos y letras)»: abre la herramienta que, desde una captura, genera el .md de datos y letras para pegar aquí"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.9",
+  "titulo": "Letras guardadas en la nube",
+  "agrega": [
+   "«Completar este disco» ahora guarda en la nube (Letras/) la letra de cada tema que aún no la tiene, la que ya ves de LRCLIB o la pegada, y actualiza la ficha: el aviso «Falta: letras» desaparece; si quedan temas sin letra, dice cuáles"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.8",
+  "titulo": "Si un tema se movió, lo encuentra solo",
+  "agrega": [
+   "Si al reproducir Koofr responde 404 (el agente movió o copió el tema), la app sincroniza la biblioteca al instante, busca el tema por nombre en los discos del mismo artista y lo reproduce desde su nueva ubicación"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.7",
+  "titulo": "Pegar o subir letras",
+  "agrega": [
+   "Información del disco → en cada tema, botón «Pegar o subir letra»: acepta el .md de una IA (sección «## Letra»), un .lrc sincronizado o texto; se guarda al instante en la app y, si el disco está en la nube, en Letras/<tema>.lrc|.txt"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.6",
+  "titulo": "La lupa busca también en Discografías",
+  "agrega": [
+   "El buscador general (lupa) ahora incluye una sección «En discografías»: discos y temas de las discografías de tus artistas, con ✓ si ya los tienes o ✗ si te faltan; al tocar abre Discografías"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.5",
+  "titulo": "Pegar o subir datos",
+  "agrega": [
+   "Información del disco → «Pegar o subir datos»: pega o sube un resumen «Campo: valor» (de Gemini, ChatGPT, Claude…), muestra valor actual → nuevo y al confirmar lo guarda al instante en la ficha"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.4",
+  "titulo": "Historial de «Completar datos»",
+  "agrega": [
+   "Agente → Duplicados → «Completados desde la app»: lista lo que el botón «Completar datos» rellenó en cada disco (año, sello, géneros), con fecha y fuentes"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.3",
+  "titulo": "Completar datos desde la ficha del disco",
+  "agrega": [
+   "Botón «Completar datos (agente)» junto a «Editar nombres»: busca año, sello y géneros del disco (iTunes, Deezer, MusicBrainz) y completa lo que falta; sirve también para discos fuera de la nube (guarda el año)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.2",
+  "titulo": "Agente local: Completar este disco",
+  "agrega": [
+   "Información del disco → «Completar este disco»: busca año, sello y géneros con iTunes, Deezer y MusicBrainz (uno a la vez, solo cuando lo pides) y llena solo lo que falta; toma el año más antiguo y lo guarda en la nube"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.1",
+  "titulo": "Carpetas sin audio",
+  "agrega": [
+   "Agente → Duplicados → «Carpetas sin audio»: lista las carpetas de artista o disco que tienen portadas o fichas pero ninguna música; se comprueban de nuevo cada vez que abres la lista y las ya corregidas salen solas",
+   "El agente genera la lista en _agente/sin_audio.json"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.0",
+  "titulo": "Ver carpeta cuando un tema no suena",
+  "agrega": [
+   "Si un tema no se puede reproducir, el aviso trae «Ver carpeta»: abre el explorador de la nube justo en la carpeta de ese disco para ver su contenido (en Walkman, iPod, carrete y escenario)",
+   "Agente: los álbumes con año 0 (dato basura de MusicBrainz) ahora se completan; deberían bajar los pendientes de año, sello y géneros"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.99",
+  "titulo": "Consultar a Claude desde Pendientes",
+  "agrega": [
+   "Agente → Pendientes → «Consultar a Claude (copiar lista)»: copia los álbumes por completar (hasta 40) con instrucciones listas para pegar en tu chat con Claude"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.98",
+  "titulo": "Aviso de «Pedir ejecución» corregido",
+  "agrega": [
+   "«Pedir ejecución» ahora dice la verdad: el agente revisa los pedidos cada 3 horas, no solo de madrugada"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.97",
+  "titulo": "Centro de agentes",
+  "agrega": [
+   "Ajustes → «Centro de agentes» (antes «Agente»): los agentes ahora viven en el repo privado mi-biblioteca-agentes y «Ejecutar ahora» apunta allí",
+   "El token de GitHub debe tener Actions (lectura y escritura) sobre mi-biblioteca-agentes"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.96",
+  "titulo": "Borrar los mal ubicados",
+  "agrega": [
+   "Agente → Duplicados → «Mal ubicados»: lista de originales ya copiados a su lugar; seleccionas varios (o todos) y se borran de la nube",
+   "Antes de borrar se vuelve a comprobar que la copia exista con el mismo tamaño",
+   "El agente borra solas las carpetas totalmente vacías y deja la lista en _agente/mal_ubicados.json"
+  ],
+  "quita": []
+ },
+ {
   "v": "1.95",
   "titulo": "Se quita el botón del agente 3D",
   "agrega": [],

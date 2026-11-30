@@ -38,6 +38,9 @@ import 'agent_objects_screen.dart';
 import 'info_screen.dart';
 import 'lyrics_sheet.dart';
 import 'move_dialog.dart';
+import 'completar_disco.dart';
+import '../audio/relocate.dart';
+import 'play_error.dart';
 
 /// Disco sacado de la caja: tornamesa arriba, carátula abajo.
 /// Toca la carátula para darla vuelta (pistas), la tornamesa para play/pausa.
@@ -129,6 +132,23 @@ class _StageScreenState extends State<StageScreen> {
       await _audio.start(v, index: index);
       return _audio.nowPlaying.value?.id == v.id;
     } catch (e) {
+      if ('$e'.contains('404')) {
+        // El archivo se movió: sincroniza y lo busca por nombre en el mismo artista.
+        if (mounted) setState(() => _error = 'El archivo se movió. Sincronizando y buscándolo…');
+        final r = await relocateTrack(widget.store, v, index);
+        if (r != null) {
+          try {
+            await _audio.start(r.$1, index: r.$2);
+            if (mounted) {
+              setState(() => _error = null);
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Se movió: ahora suena desde «${r.$1.title}»')));
+            }
+            return true;
+          } catch (_) {}
+        }
+        if (mounted) setState(() => _error = 'No se pudo reproducir: el archivo ya no está en esa ruta (404). La biblioteca se sincronizó; busca el tema de nuevo.');
+        return false;
+      }
       if (mounted) setState(() => _error = 'No se pudo reproducir: $e');
       return false;
     }
@@ -527,6 +547,10 @@ class _StageScreenState extends State<StageScreen> {
                 child: Row(
                   children: [
                     Expanded(child: Text(_error!, style: const TextStyle(color: Colors.redAccent))),
+                    TextButton(
+                      onPressed: () => showPlayError(context, v),
+                      child: const Text('Ver carpeta'),
+                    ),
                     TextButton(
                       onPressed: () async {
                         setState(() => _error = null);
@@ -1121,6 +1145,15 @@ class DetailSheet extends StatelessWidget {
                           ..pop();
                       }
                     },
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.auto_fix_high),
+                    label: const Text('Completar datos (agente)'),
+                    onPressed: () => completarDisco(context, store, v),
                   ),
                 ),
                 const SizedBox(height: 8),

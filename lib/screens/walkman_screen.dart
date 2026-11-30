@@ -11,6 +11,7 @@ import '../audio/player_service.dart';
 import '../data/cassette_face.dart';
 import '../data/objects3d.dart';
 import '../models/vinyl.dart';
+import 'play_error.dart';
 
 String _fmt(Duration d) {
   final m = d.inMinutes, s = d.inSeconds % 60;
@@ -65,7 +66,7 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
     try {
       await _ps.start(v);
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No se pudo reproducir')));
+      if (mounted) showPlayError(context, v);
     }
   }
 
