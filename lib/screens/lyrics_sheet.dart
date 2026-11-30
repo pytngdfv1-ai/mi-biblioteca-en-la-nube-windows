@@ -21,7 +21,7 @@ class LyricsSheet extends StatefulWidget {
 }
 
 class _LyricsSheetState extends State<LyricsSheet> {
-  static const _lineH = 54.0;
+  static const _lineH = 64.0;
 
   final _audio = PlayerService.instance;
   final _scroll = ScrollController();
@@ -117,7 +117,7 @@ class _LyricsSheetState extends State<LyricsSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
+            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             Text(v.artist, style: const TextStyle(color: Colors.white60)),
             const Divider(height: 20),
             Expanded(child: _body()),
@@ -141,7 +141,7 @@ class _LyricsSheetState extends State<LyricsSheet> {
     }
     if (!l.hasSynced) {
       return SingleChildScrollView(
-        child: Text(l.plain, style: const TextStyle(fontSize: 17, height: 1.5)),
+        child: Text(l.plain, style: const TextStyle(fontSize: 15, height: 1.45)),
       );
     }
     return StreamBuilder<Duration>(
@@ -158,10 +158,11 @@ class _LyricsSheetState extends State<LyricsSheet> {
               child: Text(
                 l.synced[i].text.isEmpty ? '♪' : l.synced[i].text,
                 textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: on ? 20 : 16,
+                  height: 1.2,
+                  fontSize: on ? 15 : 13,
                   fontWeight: on ? FontWeight.w900 : FontWeight.w500,
                   color: on ? Colors.white : Colors.white38,
                 ),

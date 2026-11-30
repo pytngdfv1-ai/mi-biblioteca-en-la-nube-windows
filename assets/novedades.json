@@ -1,5 +1,13 @@
 [
  {
+  "v": "3.4",
+  "titulo": "Letras más legibles",
+  "agrega": [
+   "Letras sincronizadas con fuente más pequeña y más espacio por línea: ya no se cortan ni se superponen"
+  ],
+  "quita": []
+ },
+ {
   "v": "3.3",
   "titulo": "Buscar portada en línea",
   "agrega": [
