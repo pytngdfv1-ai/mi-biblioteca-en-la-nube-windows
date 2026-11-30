@@ -38,6 +38,7 @@ import 'agent_objects_screen.dart';
 import 'info_screen.dart';
 import 'lyrics_sheet.dart';
 import 'move_dialog.dart';
+import 'play_error.dart';
 
 /// Disco sacado de la caja: tornamesa arriba, carátula abajo.
 /// Toca la carátula para darla vuelta (pistas), la tornamesa para play/pausa.
@@ -527,6 +528,10 @@ class _StageScreenState extends State<StageScreen> {
                 child: Row(
                   children: [
                     Expanded(child: Text(_error!, style: const TextStyle(color: Colors.redAccent))),
+                    TextButton(
+                      onPressed: () => showPlayError(context, v),
+                      child: const Text('Ver carpeta'),
+                    ),
                     TextButton(
                       onPressed: () async {
                         setState(() => _error = null);

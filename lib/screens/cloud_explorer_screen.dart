@@ -29,8 +29,9 @@ Future<void> openCloudExplorer(BuildContext context) async {
 
 /// Explorador de archivos de la nube: mover, renombrar, borrar y crear carpetas.
 class CloudExplorerScreen extends StatefulWidget {
-  const CloudExplorerScreen({super.key, required this.account});
+  const CloudExplorerScreen({super.key, required this.account, this.initialPath = const []});
   final KoofrSettings account;
+  final List<String> initialPath;
 
   @override
   State<CloudExplorerScreen> createState() => _CloudExplorerScreenState();
@@ -38,7 +39,7 @@ class CloudExplorerScreen extends StatefulWidget {
 
 class _CloudExplorerScreenState extends State<CloudExplorerScreen> {
   late final KoofrClient _c = KoofrClient(widget.account);
-  List<String> _path = [];
+  late List<String> _path = List.of(widget.initialPath);
   List<CloudEntry> _items = [];
   final Set<String> _sel = {};
   bool _loading = true;

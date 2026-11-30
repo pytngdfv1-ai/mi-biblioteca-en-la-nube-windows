@@ -163,8 +163,8 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.smart_toy_outlined),
-              title: const Text('Agente'),
-              subtitle: const Text('Resumen diario, pendientes, duplicados, historial y ejecutar', style: TextStyle(fontSize: 12)),
+              title: const Text('Centro de agentes'),
+              subtitle: const Text('Resumen, pendientes, duplicados, mal ubicados, historial y ejecutar', style: TextStyle(fontSize: 12)),
               onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => AgentScreen(store: store))),
             ),
             ListTile(

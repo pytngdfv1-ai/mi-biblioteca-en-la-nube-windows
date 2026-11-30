@@ -1,5 +1,58 @@
 [
  {
+  "v": "2.1",
+  "titulo": "Carpetas sin audio",
+  "agrega": [
+   "Agente → Duplicados → «Carpetas sin audio»: lista las carpetas de artista o disco que tienen portadas o fichas pero ninguna música; se comprueban de nuevo cada vez que abres la lista y las ya corregidas salen solas",
+   "El agente genera la lista en _agente/sin_audio.json"
+  ],
+  "quita": []
+ },
+ {
+  "v": "2.0",
+  "titulo": "Ver carpeta cuando un tema no suena",
+  "agrega": [
+   "Si un tema no se puede reproducir, el aviso trae «Ver carpeta»: abre el explorador de la nube justo en la carpeta de ese disco para ver su contenido (en Walkman, iPod, carrete y escenario)",
+   "Agente: los álbumes con año 0 (dato basura de MusicBrainz) ahora se completan; deberían bajar los pendientes de año, sello y géneros"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.99",
+  "titulo": "Consultar a Claude desde Pendientes",
+  "agrega": [
+   "Agente → Pendientes → «Consultar a Claude (copiar lista)»: copia los álbumes por completar (hasta 40) con instrucciones listas para pegar en tu chat con Claude"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.98",
+  "titulo": "Aviso de «Pedir ejecución» corregido",
+  "agrega": [
+   "«Pedir ejecución» ahora dice la verdad: el agente revisa los pedidos cada 3 horas, no solo de madrugada"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.97",
+  "titulo": "Centro de agentes",
+  "agrega": [
+   "Ajustes → «Centro de agentes» (antes «Agente»): los agentes ahora viven en el repo privado mi-biblioteca-agentes y «Ejecutar ahora» apunta allí",
+   "El token de GitHub debe tener Actions (lectura y escritura) sobre mi-biblioteca-agentes"
+  ],
+  "quita": []
+ },
+ {
+  "v": "1.96",
+  "titulo": "Borrar los mal ubicados",
+  "agrega": [
+   "Agente → Duplicados → «Mal ubicados»: lista de originales ya copiados a su lugar; seleccionas varios (o todos) y se borran de la nube",
+   "Antes de borrar se vuelve a comprobar que la copia exista con el mismo tamaño",
+   "El agente borra solas las carpetas totalmente vacías y deja la lista en _agente/mal_ubicados.json"
+  ],
+  "quita": []
+ },
+ {
   "v": "1.95",
   "titulo": "Se quita el botón del agente 3D",
   "agrega": [],
