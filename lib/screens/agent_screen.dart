@@ -16,6 +16,7 @@ import 'info_screen.dart';
 import 'mal_ubicados_screen.dart';
 import 'sin_audio_screen.dart';
 import 'completados_screen.dart';
+import 'dudas_screen.dart';
 
 /// Todo lo del agente de la nube: resumen, pendientes, duplicados, historial, tareas y ejecutar.
 class AgentScreen extends StatefulWidget {
@@ -311,6 +312,11 @@ class _AgentScreenState extends State<AgentScreen> {
           icon: const Icon(Icons.history),
           label: const Text('Completados desde la app'),
           onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CompletadosScreen())),
+        ),
+        FilledButton.tonalIcon(
+          icon: const Icon(Icons.help_outline),
+          label: const Text('Dudas de los agentes'),
+          onPressed: _acc == null ? null : () => Navigator.push(context, MaterialPageRoute(builder: (_) => DudasScreen(acc: _acc!))),
         ),
         FilledButton.tonalIcon(
           icon: const Icon(Icons.folder_off_outlined),

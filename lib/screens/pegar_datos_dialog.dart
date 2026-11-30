@@ -14,7 +14,7 @@ Map<String, String> parseResumen(String texto) {
     if (fin != null) t = t.substring(0, fin.start);
   }
   const claves = {
-    'titulo': 'titulo', 'título': 'titulo', 'album': 'titulo', 'álbum': 'titulo', 'disco': 'titulo',
+    'titulo': 'titulo', 'título': 'titulo', 'tema': 'titulo', 'album': 'album', 'álbum': 'album', 'disco': 'album',
     'artista': 'artista',
     'año': 'año', 'ano': 'año',
     'sello': 'sello', 'sello discográfico': 'sello',
@@ -38,7 +38,7 @@ Map<String, String> parseResumen(String texto) {
   return out;
 }
 
-const _nombres = {'titulo': 'Título', 'artista': 'Artista', 'año': 'Año', 'sello': 'Sello', 'generos': 'Géneros', 'pais': 'País'};
+const _nombres = {'album': 'Álbum', 'titulo': 'Título', 'artista': 'Artista', 'año': 'Año', 'sello': 'Sello', 'generos': 'Géneros', 'pais': 'País'};
 
 /// Cuadro para pegar o subir los datos de un disco. Devuelve los campos a aplicar (sobrescriben).
 Future<Map<String, String>?> pegarDatosDialog(BuildContext context, Map<String, String> actual) {

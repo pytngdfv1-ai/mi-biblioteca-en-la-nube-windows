@@ -47,6 +47,44 @@ class DiscLookup {
     }
   }
 
+  /// Álbum al que pertenece un tema (iTunes, por canción). null si no hay coincidencia clara.
+  /// Portadas candidatas en línea (iTunes, Deezer, Cover Art Archive): [{fuente, url}] en alta resolución.
+  static Future<List<Map<String, String>>> coverCandidates(String artist, String album) async {
+    final out = <Map<String, String>>[];
+    final it = await _json(Uri.https('itunes.apple.com', '/search', {'term': '$artist $album', 'entity': 'album', 'limit': '8'}));
+    for (final r in ((it?['results'] as List?) ?? const [])) {
+      if (r is Map && r['artworkUrl100'] != null && _same('${r['artistName']}', artist)) {
+        out.add({'fuente': 'iTunes · ${r['collectionName']}', 'url': '${r['artworkUrl100']}'.replaceAll('100x100bb', '1200x1200bb')});
+      }
+    }
+    final dz = await _json(Uri.https('api.deezer.com', '/search/album', {'q': 'artist:"$artist" album:"$album"', 'limit': '6'}));
+    for (final r in ((dz?['data'] as List?) ?? const [])) {
+      if (r is Map && _same('${(r['artist'] as Map?)?['name']}', artist)) {
+        final u = r['cover_xl'] ?? r['cover_big'];
+        if (u != null) out.add({'fuente': 'Deezer · ${r['title']}', 'url': '$u'});
+      }
+    }
+    final mb = await _json(Uri.https('musicbrainz.org', '/ws/2/release-group', {'query': 'releasegroup:"$album" AND artist:"$artist"', 'fmt': 'json', 'limit': '3'}),
+        h: {'User-Agent': 'MiBiblioteca/2 (app)'});
+    for (final r in ((mb?['release-groups'] as List?) ?? const [])) {
+      if (r is Map && _same('${r['title']}', album)) {
+        out.add({'fuente': 'Cover Art Archive · ${r['title']}', 'url': 'https://coverartarchive.org/release-group/${r['id']}/front-500'});
+      }
+    }
+    return out;
+  }
+
+  static Future<String?> albumOfTrack(String artist, String track) async {
+    final it = await _json(Uri.https('itunes.apple.com', '/search', {'term': '$artist $track', 'entity': 'song', 'limit': '10'}));
+    for (final r in ((it?['results'] as List?) ?? const [])) {
+      if (r is Map && _same('${r['artistName']}', artist) && _same('${r['trackName']}'.replaceAll(RegExp(r'\s*[\(\[].*'), ''), track)) {
+        final a = '${r['collectionName'] ?? ''}'.replaceAll(RegExp(r'\s*[\(\[].*'), '').trim();
+        if (a.isNotEmpty) return a;
+      }
+    }
+    return null;
+  }
+
   static Future<DiscData> find(String artist, String album, {void Function(String)? onStep}) async {
     final key = '${_n(artist)}|${_n(album)}';
     final hit = _cache[key];
