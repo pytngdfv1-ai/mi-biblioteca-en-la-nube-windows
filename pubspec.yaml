@@ -38,6 +38,7 @@ flutter:
     - assets/icon/
     - assets/novedades.json
     - assets/models3d/technics/
+    - assets/models3d/cd/
     - assets/models3d/cassette_player/
     - assets/models3d/dj/
     - assets/models3d/melodia/
