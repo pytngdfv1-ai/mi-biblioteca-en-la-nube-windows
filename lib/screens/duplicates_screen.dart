@@ -53,7 +53,7 @@ class _DuplicatesScreenState extends State<DuplicatesScreen> {
     String? error;
     for (final v in drop) {
       try {
-        await Duplicates.remove(v, trash: choice == 'trash');
+        await Duplicates.remove(v, trash: choice == 'trash', keep: g.copies.firstWhere((c) => c.id == keepId));
         removed.add(v.id);
         final a = Duplicates.account(v);
         if (a != null) accounts[a.id] = a;

@@ -17,6 +17,7 @@ import 'mal_ubicados_screen.dart';
 import 'sin_audio_screen.dart';
 import 'completados_screen.dart';
 import 'dudas_screen.dart';
+import 'pedidos_tab.dart';
 
 /// Todo lo del agente de la nube: resumen, pendientes, duplicados, historial, tareas y ejecutar.
 class AgentScreen extends StatefulWidget {
@@ -134,7 +135,7 @@ class _AgentScreenState extends State<AgentScreen> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 6,
+      length: 7,
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Centro de agentes'),
@@ -146,6 +147,7 @@ class _AgentScreenState extends State<AgentScreen> {
             Tab(text: 'Historial'),
             Tab(text: 'Tareas'),
             Tab(text: 'Ejecutar'),
+            Tab(text: 'Pedidos'),
           ]),
         ),
         body: _loading
@@ -157,6 +159,7 @@ class _AgentScreenState extends State<AgentScreen> {
                 _historial(),
                 _tareas(),
                 _ejecutar(),
+                const PedidosTab(),
               ]),
       ),
     );

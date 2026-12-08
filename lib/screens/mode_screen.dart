@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../data/cajon.dart';
 import '../data/play_mode.dart';
-import '../data/ui_settings.dart';
 import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
 import '../theme.dart';
 import '../widgets/ring_360.dart';
-import 'covers_screen.dart';
-import 'crate_screen.dart';
+import '../data/gallery_mode.dart';
+import 'cd_gallery_screen.dart';
+import 'gallery3d_screen.dart';
 import 'home_screen.dart';
 
 /// Un reproductor (tocadiscos, deck o cinta abierta): todas las bibliotecas, vistas y
@@ -42,12 +42,21 @@ class _ModeScreenState extends State<ModeScreen> {
         PlayMode.reel => 'Cinta abierta',
         PlayMode.ipod => 'iPod',
         PlayMode.walkman => 'Walkman',
+        PlayMode.cd => 'Reproductor CD',
       };
 
-  void _open(Cajon c) {
-    final page = !UiSettings.libRing.value && (c.kind == CajonKind.covers || c.kind == CajonKind.singles)
-        ? CoversScreen(store: widget.store, cajon: c) as Widget
-        : CrateScreen(store: widget.store, cajon: c, title: c.name);
+  Future<void> _open(Cajon c) async {
+    final kind = switch (widget.mode) {
+      PlayMode.cd => GalleryKind.cd,
+      PlayMode.cassette || PlayMode.walkman => GalleryKind.cassette,
+      _ => GalleryKind.vinyl,
+    };
+    final k = switch (kind) { GalleryKind.cd => 'cd', GalleryKind.cassette => 'cass', GalleryKind.vinyl => 'vinyl' };
+    const is3d = false; // la galería 3D usa WebView: no existe en Windows
+    if (!mounted) return;
+    final Widget page = is3d
+        ? Gallery3DScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode)
+        : CdGalleryScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)).then((_) {
       ViewMode.current = widget.mode;
       if (mounted) setState(() {});

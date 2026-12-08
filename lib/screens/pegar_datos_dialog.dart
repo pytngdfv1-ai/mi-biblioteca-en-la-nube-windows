@@ -41,16 +41,17 @@ Map<String, String> parseResumen(String texto) {
 const _nombres = {'album': 'Álbum', 'titulo': 'Título', 'artista': 'Artista', 'año': 'Año', 'sello': 'Sello', 'generos': 'Géneros', 'pais': 'País'};
 
 /// Cuadro para pegar o subir los datos de un disco. Devuelve los campos a aplicar (sobrescriben).
-Future<Map<String, String>?> pegarDatosDialog(BuildContext context, Map<String, String> actual) {
+Future<Map<String, String>?> pegarDatosDialog(BuildContext context, Map<String, String> actual, {String inicial = ''}) {
   return showDialog<Map<String, String>>(
     context: context,
-    builder: (_) => _PegarDatos(actual: actual),
+    builder: (_) => _PegarDatos(actual: actual, inicial: inicial),
   );
 }
 
 class _PegarDatos extends StatefulWidget {
-  const _PegarDatos({required this.actual});
+  const _PegarDatos({required this.actual, this.inicial = ''});
   final Map<String, String> actual;
+  final String inicial;
 
   @override
   State<_PegarDatos> createState() => _PegarDatosState();
@@ -63,6 +64,8 @@ class _PegarDatosState extends State<_PegarDatos> {
   @override
   void initState() {
     super.initState();
+    _ctl.text = widget.inicial;
+    _p = parseResumen(widget.inicial);
     _ctl.addListener(() => setState(() => _p = parseResumen(_ctl.text)));
   }
 

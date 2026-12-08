@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/koofr_settings.dart';
+import '../data/agent_request.dart';
 import '../data/library_sync.dart';
 import '../data/vinyl_store.dart';
 import 'koofr_account_screen.dart';
@@ -88,6 +89,18 @@ class _KoofrScreenState extends State<KoofrScreen> {
                     label: Text(b ?? 'Sincronizar todas'),
                     onPressed: b != null ? null : _syncAll,
                   ),
+                ),
+              ),
+            if (accounts.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Pedir revisión a los agentes'),
+                  onPressed: () async {
+                    final m = await AgentRequest.pedir(accounts.first);
+                    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+                  },
                 ),
               ),
           ],

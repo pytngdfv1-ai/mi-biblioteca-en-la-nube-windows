@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../data/album_json.dart';
 import '../data/completados.dart';
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'pegar_datos_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../data/disc_lookup.dart';
+import '../data/fetch_bytes.dart';
+import 'package:http/http.dart' as http;
 import '../data/lyrics.dart';
 import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
@@ -27,7 +31,9 @@ class InfoScreen extends StatefulWidget {
   State<InfoScreen> createState() => _InfoScreenState();
 }
 
-class _InfoScreenState extends State<InfoScreen> {
+class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
+  String? _espera; // 'datos' o 'letra:<i>' mientras se espera la respuesta de Gemini
+  String _portaAntes = '';
   static const _fields = <(String, String)>[
     ('titulo', 'Título'),
     ('album', 'Álbum al que pertenece'),
@@ -53,6 +59,7 @@ class _InfoScreenState extends State<InfoScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     for (final f in _fields) {
       _ctl[f.$1] = TextEditingController()..addListener(() => _dirty = true);
       _nodes[f.$1] = FocusNode();
@@ -65,6 +72,7 @@ class _InfoScreenState extends State<InfoScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     for (final c in _ctl.values) {
       c.dispose();
     }
@@ -79,6 +87,7 @@ class _InfoScreenState extends State<InfoScreen> {
   Future<void> _load() async {
     final j = await _aj?.read() ?? <String, dynamic>{};
     _j = j;
+    unawaited(_cargarCasete());
     _ctl['titulo']!.text = _asText(j['titulo']).isEmpty ? v.title : _asText(j['titulo']);
     _ctl['artista']!.text = _asText(j['artista']).isEmpty ? v.artist : _asText(j['artista']);
     _ctl['año']!.text = _asText(j['año']).isEmpty ? (v.year > 0 ? '${v.year}' : '') : _asText(j['año']);
@@ -168,8 +177,8 @@ class _InfoScreenState extends State<InfoScreen> {
   }
 
   /// Pegar o subir un resumen de datos (de cualquier IA): vista previa y se aplica al instante.
-  Future<void> _pegar() async {
-    final r = await pegarDatosDialog(context, {for (final k in _ctl.keys) k: _ctl[k]!.text.trim()});
+  Future<void> _pegar({String inicial = ''}) async {
+    final r = await pegarDatosDialog(context, {for (final k in _ctl.keys) k: _ctl[k]!.text.trim()}, inicial: inicial);
     if (r == null || r.isEmpty) return;
     final lleno = <String, dynamic>{};
     if (r.containsKey('album') && !v.single) r['titulo'] = r.remove('album')!;
@@ -220,10 +229,193 @@ class _InfoScreenState extends State<InfoScreen> {
     for (final k in ['año', 'sello', 'generos']) {
       if (_ctl[k]!.text.trim().isEmpty) out.add(k);
     }
-    if (v.coverUrl == null) out.add('portada');
+    if (v.coverUrl == null && !_portadaNueva) out.add('portada');
     final l = (_j['archivos'] as Map?)?['letras'] as Map?;
     if (!_todoInstr && (_sinLetra.isNotEmpty || (l != null && ((l['sincronizadas'] ?? 0) as num) + ((l['texto'] ?? 0) as num) == 0))) out.add('letras');
     return out;
+  }
+
+  static const _gemini = 'https://share.gemini.google/E3nsv8rdzhnU';
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState st) {
+    if (st != AppLifecycleState.resumed || _espera == null) return;
+    final e = _espera!;
+    _espera = null;
+    Future<void>(() async {
+      final clip = (await Clipboard.getData('text/plain'))?.text ?? '';
+      if (!mounted || clip.trim().length < 5 || clip == _portaAntes) return;
+      if (e == 'datos') {
+        if (parseResumen(clip).isEmpty) return;
+        await _pegar(inicial: clip);
+      } else if (e.startsWith('letra:')) {
+        await _pegarLetra(int.parse(e.substring(6)), inicial: clip);
+      }
+    });
+  }
+
+  Future<void> _preguntarGemini(String pregunta, String espera) async {
+    _portaAntes = pregunta;
+    _espera = espera;
+    await Clipboard.setData(ClipboardData(text: pregunta));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Pregunta copiada: pégala en Gemini, copia su respuesta y vuelve aquí')));
+    }
+    await launchUrl(Uri.parse(_gemini), mode: LaunchMode.externalApplication);
+  }
+
+  void _preguntarDatos() {
+    final art = _ctl['artista']!.text.trim();
+    final alb = _ctl['titulo']!.text.trim();
+    final f = _falta.where((x) => ['año', 'sello', 'generos'].contains(x)).toList();
+    final que = f.isEmpty ? 'año, sello, géneros y país' : f.map((x) => x == 'generos' ? 'géneros' : x).join(', ');
+    _preguntarGemini(
+        'Datos de ${v.single ? 'el tema' : 'el disco'} «$alb» de $art. Necesito: $que. '
+        'Responde con un bloque «Resumen listo para copiar» con líneas «Campo: valor» (Artista, ${v.single ? 'Tema, Álbum' : 'Álbum'}, Año, Sello, Géneros, País).',
+        'datos');
+  }
+
+  void _preguntarLetra(int i) => _preguntarGemini(
+      'Letra completa del tema «${v.tracks[i]}» de ${v.artist}${v.single ? '' : ' (álbum ${v.title})'}. Responde solo con la letra, sin comentarios.', 'letra:$i');
+
+  bool _portadaNueva = false;
+  Uint8List? _portadaBytes;
+  // Imágenes de Discogs por edición: carpeta (Casete / Vinilo / CD) -> [(archivo, bytes)] y su clasificación (roles.json).
+  final Map<String, List<(String, Uint8List)>> _discogs = {};
+  final Map<String, Map<String, String>> _roles = {};
+  static const _rolesOpc = ['Frente', 'Contraportada', 'Interior', 'Etiqueta', 'Otro'];
+
+  Future<void> _cargarCasete() async {
+    final aj = _aj;
+    if (aj == null) return;
+    for (final c in ['Casete', 'Vinilo', 'CD']) {
+      try {
+        final l = await aj.client.browse([...aj.dir, c]);
+        final nombres = l.where((e) => !e.isDir && e.name.toLowerCase().endsWith('.jpg')).map((e) => e.name).toList()..sort();
+        if (nombres.isEmpty) continue;
+        final imgs = <(String, Uint8List)>[];
+        for (final n in nombres) {
+          imgs.add((n, await fetchBytes(KoofrSettings.tag(aj.client.urlOf([...aj.dir, c, n]), aj.account.id))));
+        }
+        var roles = <String, String>{};
+        try {
+          final raw = utf8.decode(await fetchBytes(KoofrSettings.tag(aj.client.urlOf([...aj.dir, c, 'roles.json']), aj.account.id)));
+          roles = {for (final e in (jsonDecode(raw) as Map).entries) '${e.key}': '${e.value}'};
+        } catch (_) {}
+        _discogs[c] = imgs;
+        _roles[c] = roles;
+        if (mounted) setState(() {});
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _clasificar(String carpeta, String archivo, Uint8List bytes) async {
+    final aj = _aj;
+    if (aj == null) return;
+    final r = await showDialog<String>(
+      context: context,
+      builder: (dc) => AlertDialog(
+        title: Text('$carpeta · ¿qué imagen es?'),
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Image.memory(bytes, height: 260),
+            const SizedBox(height: 10),
+            Wrap(spacing: 6, children: [
+              for (final o in _rolesOpc) ActionChip(label: Text(o), onPressed: () => Navigator.pop(dc, o)),
+            ]),
+          ]),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(dc), child: const Text('Cancelar'))],
+      ),
+    );
+    if (r == null) return;
+    final roles = {...?_roles[carpeta], archivo: r};
+    _roles[carpeta] = roles;
+    var msg = 'Marcada como $r';
+    try {
+      await aj.client.putBytes([...aj.dir, carpeta], 'roles.json', Uint8List.fromList(utf8.encode(jsonEncode(roles))), type: 'application/json');
+      if (r == 'Frente' || r == 'Contraportada') {
+        final usar = mounted
+            ? await showDialog<bool>(
+                context: context,
+                builder: (dc) => AlertDialog(
+                  title: Text(r == 'Frente' ? '¿Usar como portada del disco?' : '¿Usar como contraportada del disco?'),
+                  content: const Text('Se guarda en la carpeta del álbum con ese nombre (si ya hay una, se reemplaza).'),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(dc, false), child: const Text('No')),
+                    FilledButton(onPressed: () => Navigator.pop(dc, true), child: const Text('Sí')),
+                  ],
+                ),
+              )
+            : false;
+        if (usar == true) {
+          final ok = await aj.client.putBytes(aj.dir, r == 'Frente' ? 'Portada.jpg' : 'Contraportada.jpg', bytes, type: 'image/jpeg');
+          msg = ok ? 'Guardada como ${r == 'Frente' ? 'portada' : 'contraportada'}. Sincroniza para verla.' : 'No se pudo guardar';
+        }
+      }
+    } catch (_) {
+      msg = 'No se pudo guardar la clasificación';
+    }
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<void> _buscarPortada() async {
+    final aj = _aj;
+    if (aj == null) return;
+    final cands = await showDialog<List<Map<String, String>>>(
+      context: context,
+      builder: (dc) => FutureBuilder<List<Map<String, String>>>(
+        future: DiscLookup.coverCandidates(_ctl['artista']!.text.trim(), _ctl['titulo']!.text.trim()),
+        builder: (dc, snap) => AlertDialog(
+          title: const Text('Elige la portada'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: !snap.hasData
+                ? const SizedBox(height: 80, child: Center(child: CircularProgressIndicator()))
+                : snap.data!.isEmpty
+                    ? const Text('No encontré portadas en línea.')
+                    : GridView.count(
+                        shrinkWrap: true,
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        children: [
+                          for (final c in snap.data!)
+                            InkWell(
+                              onTap: () => Navigator.pop(dc, [c]),
+                              child: Column(children: [
+                                Expanded(child: Image.network(c['url']!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.broken_image))),
+                                Text(c['fuente']!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11)),
+                              ]),
+                            ),
+                        ],
+                      ),
+          ),
+          actions: [TextButton(onPressed: () => Navigator.pop(dc), child: const Text('Cancelar'))],
+        ),
+      ),
+    );
+    if (cands == null || cands.isEmpty) return;
+    String msg;
+    try {
+      final r = await http.get(Uri.parse(cands.first['url']!), headers: {'User-Agent': 'MiBiblioteca/2 (app)'});
+      if (r.statusCode != 200 || r.bodyBytes.length < 2000) throw Exception('descarga');
+      final ok = await aj.client.putBytes(aj.dir, 'Portada.jpg', r.bodyBytes, type: 'image/jpeg');
+      if (ok) {
+        _portadaBytes = r.bodyBytes;
+        _portadaNueva = true;
+      }
+      msg = ok ? 'Portada guardada en la nube' : 'No se pudo guardar la portada';
+    } catch (_) {
+      msg = 'No se pudo descargar la portada';
+    }
+    if (mounted) {
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
   }
 
   static final _instrRe = RegExp(r'instrumental|karaoke', caseSensitive: false);
@@ -412,8 +604,8 @@ class _InfoScreenState extends State<InfoScreen> {
   }
 
   /// Pegar o subir la letra de un tema (formato .md de una IA, .lrc o texto) y guardarla al instante.
-  Future<void> _pegarLetra(int i) async {
-    final ctl = TextEditingController();
+  Future<void> _pegarLetra(int i, {String inicial = ''}) async {
+    final ctl = TextEditingController(text: inicial);
     final title = v.tracks[i];
     final ok = await showDialog<bool>(
       context: context,
@@ -466,7 +658,22 @@ class _InfoScreenState extends State<InfoScreen> {
             Uint8List.fromList(utf8.encode(texto)), type: 'text/plain');
       } catch (_) {}
     }
+    // La letra ya existe: se quita de «faltan» y se actualiza el recuento en album.json.
+    final arch = Map<String, dynamic>.from((_j['archivos'] as Map?) ?? const {});
+    final lt = Map<String, dynamic>.from((arch['letras'] as Map?) ?? const {});
+    final k = esLrc ? 'sincronizadas' : 'texto';
+    lt[k] = ((lt[k] ?? 0) as num).toInt() + 1;
+    final fl = List<String>.from(((lt['faltan'] as List?) ?? const []).map((e) => '$e'))..remove(title);
+    lt['faltan'] = fl;
+    arch['letras'] = lt;
+    _j['archivos'] = arch;
+    if (_aj != null) {
+      try {
+        await _aj!.save({'archivos': arch});
+      } catch (_) {}
+    }
     if (mounted) {
+      setState(() => _sinLetra = _sinLetra.where((x) => x != title).toList());
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(nube ? 'Letra guardada en la app y en la nube' : 'Letra guardada en la app')));
     }
   }
@@ -537,7 +744,30 @@ class _InfoScreenState extends State<InfoScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(padding: const EdgeInsets.all(16), children: [
-              Center(key: _keys['portada'], child: SizedBox(width: 180, height: 180, child: CoverArt(vinyl: v, radius: 8))),
+              Center(key: _keys['portada'], child: SizedBox(width: 180, height: 180, child: _portadaBytes != null ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(_portadaBytes!, fit: BoxFit.cover)) : CoverArt(vinyl: v, radius: 8))),
+              if (_aj != null && v.coverUrl == null && !_portadaNueva)
+                Center(child: TextButton.icon(onPressed: _buscarPortada, icon: const Icon(Icons.image_search), label: const Text('Buscar portada en línea'))),
+              for (final e in _discogs.entries) ...[
+                const SizedBox(height: 10),
+                Text('${e.key.toUpperCase()} (Discogs) · toca una imagen para decir cuál es', style: const TextStyle(color: Colors.white60, fontSize: 12)),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: 170,
+                  child: ListView(scrollDirection: Axis.horizontal, children: [
+                    for (final (n, b) in e.value)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: InkWell(
+                          onTap: () => _clasificar(e.key, n, b),
+                          child: Column(children: [
+                            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.memory(b, fit: BoxFit.cover))),
+                            Text(_roles[e.key]?[n] ?? 'Sin clasificar', style: const TextStyle(fontSize: 11, color: Colors.white70)),
+                          ]),
+                        ),
+                      ),
+                  ]),
+                ),
+              ],
               const SizedBox(height: 14),
               if (_aj == null)
                 const Padding(
@@ -559,9 +789,9 @@ class _InfoScreenState extends State<InfoScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: OutlinedButton.icon(
-                  onPressed: () => launchUrl(Uri.parse('https://share.gemini.google/iSkcx8BWJlJG'), mode: LaunchMode.externalApplication),
+                  onPressed: _preguntarDatos,
                   icon: const Icon(Icons.auto_awesome),
-                  label: const Text('Herramienta Gemini (datos y letras)'),
+                  label: const Text('Preguntar a Gemini (datos)'),
                 ),
               ),
               if (_aj != null)
@@ -627,6 +857,11 @@ class _InfoScreenState extends State<InfoScreen> {
                       tooltip: _esInstr(i) ? 'Quitar marca instrumental' : 'Marcar como instrumental',
                       icon: Icon(Icons.piano, color: _esInstr(i) ? Colors.greenAccent : null),
                       onPressed: _instrRe.hasMatch(v.tracks[i]) ? null : () => _marcarInstr(i),
+                    ),
+                    IconButton(
+                      tooltip: 'Preguntar la letra a Gemini',
+                      icon: const Icon(Icons.auto_awesome),
+                      onPressed: () => _preguntarLetra(i),
                     ),
                     IconButton(
                       tooltip: 'Pegar o subir letra',

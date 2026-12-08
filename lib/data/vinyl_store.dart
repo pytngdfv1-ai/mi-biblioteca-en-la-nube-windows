@@ -263,8 +263,24 @@ class VinylStore extends ChangeNotifier {
       title: e['title'] as String?,
       artist: e['artist'] as String?,
       year: y is num && y > 0 ? y.toInt() : null,
-      tracks: t is List && t.length == v.tracks.length ? t.cast<String>() : null,
+      tracks: t is List && t.length == v.tracks.length && _mismoOrden(e, v) ? t.cast<String>() : null,
     );
+  }
+
+  static String _nk(String s) => s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9áéíóúñü]'), '');
+
+  /// Los nombres corregidos a mano solo valen si los temas siguen en el mismo orden (si el agente renumeró
+  /// o reordenó los archivos, se usan los nombres nuevos de la nube).
+  bool _mismoOrden(Map<String, dynamic> e, Vinyl v) {
+    final urls = e['urls'];
+    if (urls is List) return urls.length == v.trackUrls.length && Iterable.generate(urls.length).every((i) => urls[i] == v.trackUrls[i]);
+    final t = (e['tracks'] as List).cast<String>();
+    var ok = 0;
+    for (var i = 0; i < t.length; i++) {
+      final a = _nk(t[i]), b = _nk(v.tracks[i]);
+      if (a == b || (a.length > 3 && b.length > 3 && (a.contains(b) || b.contains(a)))) ok++;
+    }
+    return t.isEmpty || ok >= (t.length * 0.6).ceil();
   }
 
   /// El usuario corrige el nombre, el artista o los temas de un disco (o tema suelto).
@@ -274,6 +290,7 @@ class VinylStore extends ChangeNotifier {
       if (title != null && title.trim().isNotEmpty) 'title': title.trim(),
       if (artist != null && artist.trim().isNotEmpty) 'artist': artist.trim(),
       if (tracks != null) 'tracks': [for (final t in tracks) t.trim()],
+      if (tracks != null) 'urls': [for (final v in _items) if (v.id == id) ...v.trackUrls],
     };
     _edits = {..._edits, id: e};
     await _prefs?.setString('name_edits_v1', jsonEncode(_edits));

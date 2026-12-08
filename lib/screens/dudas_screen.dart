@@ -68,15 +68,13 @@ class _DudasScreenState extends State<DudasScreen> {
   Future<void> _guardar(List<Map<String, dynamic>> rs) async {
     if (rs.isEmpty) return;
     setState(() => _saving = true);
-    final c = KoofrClient(widget.acc);
     var previas = <dynamic>[];
     final r = await AgentFiles.readJson('respuestas.json');
     previas = ((r?['respuestas'] as List?) ?? const []).toList();
     final ids = rs.map((e) => e['id']).toSet();
     previas.removeWhere((e) => ids.contains((e as Map)['id']));
     final out = jsonEncode({'respuestas': [...previas, ...rs]});
-    final ok = await c.putBytes(['_agente'], 'respuestas.json', Uint8List.fromList(utf8.encode(out)),
-        type: 'application/json');
+    final ok = await AgentFiles.writeBytes('respuestas.json', Uint8List.fromList(utf8.encode(out)));
     if (!mounted) return;
     setState(() {
       _saving = false;
@@ -109,9 +107,9 @@ class _DudasScreenState extends State<DudasScreen> {
 
   void _copiar() {
     final l = (_sel.isEmpty ? _items : _elegidas);
-    final b = StringBuffer('Ayúdame a resolver estas dudas de los agentes de Mi Biblioteca. Dime qué valor es el correcto para cada una:\n\n');
+    final b = StringBuffer('Ayúdame a resolver estas dudas de los agentes de Mi Biblioteca. Decide el valor correcto de cada una y déjalo cargado en el repo de los agentes (agent/respuestas_claude.json, con el id y la acción aceptar/manual/descartar):\n\n');
     for (final it in l) {
-      b.writeln('• ${it['artista']} – ${it['album']} (${it['campo']}): ' +
+      b.writeln('• [id: ${it['id']}] ${it['artista']} – ${it['album']} (${it['campo']}): ' +
           ((it['opciones'] as List?) ?? const []).map((o) => '${(o as Map)['fuente']}: ${o['valor']}').join(' | '));
     }
     Clipboard.setData(ClipboardData(text: b.toString()));

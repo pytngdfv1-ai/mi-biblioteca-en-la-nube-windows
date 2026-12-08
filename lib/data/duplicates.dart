@@ -85,8 +85,29 @@ class Duplicates {
 
   /// Quita una copia: en la nube la mueve a "_duplicados" (o la borra); en el equipo la borra.
   /// Un tema suelto solo quita su archivo; un álbum, su carpeta entera.
-  static Future<void> remove(Vinyl v, {required bool trash}) async {
+  static String _norm(List<String> rel) => rel.map((s) => s.trim().toLowerCase()).join('/');
+
+  /// Carpeta (o archivos) de una copia en la nube, normalizada (sin espacios sobrantes ni mayúsculas).
+  static String? _folderOf(Vinyl v) {
+    final a = account(v);
+    if (a == null || v.trackUrls.isEmpty) return null;
+    final rel = KoofrClient(a).relSegments(v.trackUrls.first);
+    return _norm(rel.sublist(0, rel.length - 1));
+  }
+
+  /// true si borrar la copia [v] tocaría la carpeta de la que se conserva [keep] (misma ruta, padre o hija).
+  static bool pisa(Vinyl v, Vinyl keep) {
+    if (v.single) return false;
+    final a = _folderOf(v), b = _folderOf(keep);
+    if (a == null || b == null) return false;
+    return a == b || b.startsWith('$a/') || a.startsWith('$b/');
+  }
+
+  static Future<void> remove(Vinyl v, {required bool trash, Vinyl? keep}) async {
     if (v.trackUrls.isEmpty) return;
+    if (keep != null && pisa(v, keep)) {
+      throw const KoofrException('Esa copia comparte carpeta con la que se conserva: no se toca');
+    }
     if (CloudUpload.isLocal(v)) {
       await CloudUpload.deleteLocal(v);
       return;

@@ -32,10 +32,10 @@ class _Geo {
   double get dr => r * scale;
   double get labelRatio => scale >= 1 ? 0.33 : (scale > 0.7 ? 0.40 : 0.48);
 
-  Offset get center => Offset(w * 0.39, h * 0.50);
-  double get r => math.min(w * 0.34, h * 0.405);
-  Offset get pivot => Offset(w * 0.9, h * 0.17);
-  double get baseR => w * 0.075;
+  Offset get center => Offset(w * 0.394, h * 0.488);
+  double get r => w * 0.337;
+  Offset get pivot => Offset(w * 0.852, h * 0.232);
+  double get baseR => w * 0.05;
 
   double get _dist => (pivot - center).distance;
   double get _a0 => math.atan2(pivot.dx - center.dx, center.dy - pivot.dy);
@@ -267,7 +267,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return AspectRatio(
-      aspectRatio: 1.5,
+      aspectRatio: 845 / 647,
       child: LayoutBuilder(
         builder: (context, c) {
           final g = _Geo(Size(c.maxWidth, c.maxHeight), scale: widget.scale);
@@ -293,10 +293,7 @@ class _TurntableState extends State<Turntable> with TickerProviderStateMixin {
             child: Stack(
             children: [
               Positioned.fill(
-                child: ValueListenableBuilder<int>(
-                  valueListenable: UiSettings.plinth,
-                  builder: (_, __, ___) => CustomPaint(painter: _DiscPainter(scale: widget.scale, tint: _tintFor())),
-                ),
+                child: Image.asset('assets/models3d/technics/top.webp', fit: BoxFit.fill, filterQuality: FilterQuality.medium),
               ),
               if (widget.showDisc)
                 Positioned(
@@ -511,11 +508,11 @@ class _ArmPainter extends CustomPainter {
       ..moveTo(g.pivot.dx, g.pivot.dy)
       ..lineTo(p1.dx, p1.dy)
       ..quadraticBezierTo(ctrl.dx, ctrl.dy, tip.dx, tip.dy);
-    final shaftW = g.w * 0.024;
+    final shaftW = g.w * 0.017;
     final shadowOff = Offset(g.w * 0.016, g.w * 0.022);
 
     // Base del brazo.
-    canvas.drawCircle(g.pivot, bR, Paint()..color = const Color(0xFF4A4D52));
+    canvas.drawCircle(g.pivot, bR * 1.25, Paint()..color = const Color(0xFF15171B));
 
     // Sombra del brazo.
     canvas.drawPath(
@@ -534,7 +531,7 @@ class _ArmPainter extends CustomPainter {
         ..strokeWidth = shaftW
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
-        ..color = const Color(0xFF9B9B9B),
+        ..color = const Color(0xFFC9CBCE),
     );
 
     // Contrapeso (hacia atrás de la base).

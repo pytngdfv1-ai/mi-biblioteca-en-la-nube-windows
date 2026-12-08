@@ -27,6 +27,7 @@ import 'platform/audio_hook.dart';
 import 'platform/desktop_shell.dart';
 import 'platform/updater.dart';
 import 'theme.dart';
+import 'zoom_nav.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -96,7 +97,7 @@ class VinylApp extends StatelessWidget {
       builder: (context, child) => Listener(
         // La luz del brillo sigue al ratón (en Android usa el acelerómetro).
         onPointerHover: (e) => Tilt.instance.pointer(e.position, MediaQuery.sizeOf(context)),
-        child: DesktopShortcuts(child: child ?? const SizedBox.shrink()),
+        child: ZoomNav.root(DesktopShortcuts(child: child ?? const SizedBox.shrink())),
       ),
       home: SplashScreen(store: store, ready: ready),
     );
