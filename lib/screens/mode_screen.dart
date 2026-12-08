@@ -52,7 +52,7 @@ class _ModeScreenState extends State<ModeScreen> {
       _ => GalleryKind.vinyl,
     };
     final k = switch (kind) { GalleryKind.cd => 'cd', GalleryKind.cassette => 'cass', GalleryKind.vinyl => 'vinyl' };
-    final is3d = await GalleryMode.is3d(k);
+    const is3d = false; // la galería 3D usa WebView: no existe en Windows
     if (!mounted) return;
     final Widget page = is3d
         ? Gallery3DScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode)

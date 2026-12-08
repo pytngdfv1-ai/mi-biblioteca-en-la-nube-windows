@@ -94,15 +94,11 @@ class VinylApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       scrollBehavior: const DesktopScrollBehavior(),
       theme: buildAppTheme(),
-<<<<<<< windows
       builder: (context, child) => Listener(
         // La luz del brillo sigue al ratón (en Android usa el acelerómetro).
         onPointerHover: (e) => Tilt.instance.pointer(e.position, MediaQuery.sizeOf(context)),
-        child: DesktopShortcuts(child: child ?? const SizedBox.shrink()),
+        child: ZoomNav.root(DesktopShortcuts(child: child ?? const SizedBox.shrink())),
       ),
-=======
-      builder: (context, child) => ZoomNav.root(child ?? const SizedBox()),
->>>>>>> android-nuevo
       home: SplashScreen(store: store, ready: ready),
     );
   }

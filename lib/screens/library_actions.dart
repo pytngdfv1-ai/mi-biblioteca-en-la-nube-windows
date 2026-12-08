@@ -114,15 +114,9 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.cloud_upload),
-<<<<<<< windows
               title: const Text('Subida desde el equipo'),
               subtitle: const Text('Pausa, cola y reintentos', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => UploadSettingsScreen(store: store!))),
-=======
-              title: const Text('Subida desde el equipo'),
-              subtitle: const Text('Automática, pausa, cola y reintentos', style: TextStyle(fontSize: 12)),
               onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => UploadSettingsScreen(store: store!))),
->>>>>>> android-nuevo
             ),
             ListTile(
               dense: true,
