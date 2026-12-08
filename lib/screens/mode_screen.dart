@@ -6,7 +6,9 @@ import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
 import '../theme.dart';
 import '../widgets/ring_360.dart';
+import '../data/gallery_mode.dart';
 import 'cd_gallery_screen.dart';
+import 'gallery3d_screen.dart';
 import 'home_screen.dart';
 
 /// Un reproductor (tocadiscos, deck o cinta abierta): todas las bibliotecas, vistas y
@@ -43,13 +45,18 @@ class _ModeScreenState extends State<ModeScreen> {
         PlayMode.cd => 'Reproductor CD',
       };
 
-  void _open(Cajon c) {
+  Future<void> _open(Cajon c) async {
     final kind = switch (widget.mode) {
       PlayMode.cd => GalleryKind.cd,
       PlayMode.cassette || PlayMode.walkman => GalleryKind.cassette,
       _ => GalleryKind.vinyl,
     };
-    final Widget page = CdGalleryScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode);
+    final k = switch (kind) { GalleryKind.cd => 'cd', GalleryKind.cassette => 'cass', GalleryKind.vinyl => 'vinyl' };
+    final is3d = await GalleryMode.is3d(k);
+    if (!mounted) return;
+    final Widget page = is3d
+        ? Gallery3DScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode)
+        : CdGalleryScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)).then((_) {
       ViewMode.current = widget.mode;
       if (mounted) setState(() {});

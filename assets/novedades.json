@@ -1,5 +1,260 @@
 [
 <<<<<<< windows
+<<<<<<< windows
+=======
+ {
+  "v": "4.39",
+  "titulo": "Galería 3D más rápida y colores fieles",
+  "agrega": [
+   "Portadas leídas del disco (sin volver a descargar)",
+   "Colores reales en las portadas 3D"
+  ],
+  "quita": [
+   "Casete cortado y opaco",
+   "Álbum pasado sobre el título"
+  ]
+ },
+ {
+  "v": "4.38",
+  "titulo": "Galería 3D con modelos livianos y menú",
+  "agrega": [
+   "Menú ☰ en cada galería: normal o 3D (se recuerda por medio)",
+   "Galería 3D con 5 artefactos a la vez y modelos propios de 12–25 KB",
+   "Grosor visible en CD y casete, LP sin marco"
+  ],
+  "quita": [
+   "Botón Abrir de la galería 3D"
+  ]
+ },
+ {
+  "v": "4.37",
+  "titulo": "Galería simple",
+  "agrega": [],
+  "quita": [
+   "Menú Ver artefacto 3D (el toque reproduce directo)"
+  ]
+ },
+ {
+  "v": "4.36",
+  "titulo": "Visor de artefacto y galería sin solapes",
+  "agrega": [
+   "Ver artefacto: estuche/funda giratorio con disco o casete que se saca"
+  ],
+  "quita": [
+   "Texto encima de la portada en galerías",
+   "Visor 3D en blanco"
+  ]
+ },
+ {
+  "v": "4.35",
+  "titulo": "Galerías rápidas con cuerpo y menú 3D",
+  "agrega": [
+   "Galerías rápidas con el cuerpo de cada medio (CD, casete, disco)",
+   "Al tocar un álbum: Reproducir o Ver artefacto 3D",
+   "Precarga de portadas"
+  ],
+  "quita": [
+   "Portadas de casete opacas",
+   "Galería 3D lenta"
+  ]
+ },
+ {
+  "v": "4.33",
+  "titulo": "Galerías 3D corregidas y reproductor Technics",
+  "agrega": [
+   "Reproductor de discos con el Technics SL-1210MK2 (mismo del icono)",
+   "Galerías más grandes y rápidas"
+  ],
+  "quita": [
+   "Portadas al revés en galerías de CD y discos",
+   "Portada de CD a medias"
+  ]
+ },
+ {
+  "v": "4.32",
+  "titulo": "Arreglo de compilación de la galería 3D",
+  "agrega": [
+   "Galería 3D real (ver 4.31)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.31",
+  "titulo": "Galería 3D real y Technics nuevo",
+  "agrega": [
+   "Galerías 3D (visor three.js) para CDs, cassettes y discos: estuches con su portada y contraportada, 7\" más chicos; botón Abrir (la tapa se abre y el CD o el disco sale)",
+   "Icono del tocadiscos con el modelo Technics SL-1210MK2",
+   "Créditos modelos 3D (Sketchfab, CC BY 4.0): Technics SL-1210MK2 y Cassette Case de Geug; CD Jewel Case de bloobloo; Vinyl Record de rosartemisa; Compact Disc de SEMA Game Studio"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.30",
+  "titulo": "Grosor real en las galerías",
+  "agrega": [
+   "En la pila, los LP se ven delgados, los CD más gruesos y los cassettes los más gruesos"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.29",
+  "titulo": "Color de relleno de cassettes",
+  "agrega": [
+   "Las bandas de la caja de cassette toman el color de los bordes de la portada, como en el reproductor"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.28",
+  "titulo": "Caja de cassette en la galería",
+  "agrega": [
+   "Cassettes con caja clara, portada cuadrada centrada y bandas superior e inferior iguales"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.27",
+  "titulo": "Galería de cassettes: volteo corregido",
+  "agrega": [
+   "Al pasar un cassette ya no se agranda tapando la pantalla"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.26",
+  "titulo": "Cassettes en vertical",
+  "agrega": [
+   "La galería de cassettes los muestra en vertical, como la caja real"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.25",
+  "titulo": "Galerías en todos los reproductores",
+  "agrega": [
+   "Cada reproductor (tocadiscos, deck, CD, iPod, Walkman) abre su galería adaptada: cajas de CD, cassettes de frente o fundas de disco"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.24",
+  "titulo": "Galerías de cassettes y discos; sin cinta abierta",
+  "agrega": [
+   "Bibliotecas de cassettes (de frente) y de discos (LP grandes y 7 pulgadas pequeños) con galería de cajas como la de CDs",
+   "Icono de Reproductores actualizado"
+  ],
+  "quita": [
+   "Reproductor de cinta abierta del menú"
+  ]
+ },
+ {
+  "v": "4.22",
+  "titulo": "Más detalles en el reproductor CD",
+  "agrega": [
+   "Placa en L con conector plano, motor del eje, motor del carro, riel, láser con aviso, cables trenzados y finos, tornillos con separador"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.21",
+  "titulo": "CD más chico en el reproductor",
+  "agrega": [
+   "El disco se ve más pequeño para apreciar la pantalla"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.20",
+  "titulo": "Corrección del reproductor CD",
+  "agrega": [
+   "Arreglo de compilación (botones del reproductor CD)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.19",
+  "titulo": "Corrección del reproductor CD",
+  "agrega": [
+   "Arreglo de compilación del reproductor CD estilo CoolGeek"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.18",
+  "titulo": "Reproductor CD como el CoolGeek",
+  "agrega": [
+   "Panel de acrílico con placa negra detallada, pantalla oscura con dígitos, pulsadores POWER/PAIR, tornillos, soporte y pila a la vista"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.17",
+  "titulo": "Zoom del CD: sale por completo",
+  "agrega": [
+   "Al expulsar, el disco se amplía hasta desaparecer del todo y se ve el mecanismo vacío"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.16",
+  "titulo": "Zoom del CD sin desvanecer",
+  "agrega": [
+   "Expulsar: el disco se amplía hasta salir por completo y queda el mecanismo vacío; Cargar: la inversa"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.15",
+  "titulo": "Animación del disco en el reproductor CD",
+  "agrega": [
+   "Cargar: el disco aparece grande y se reduce hasta quedar colocado; Expulsar: se amplía y desaparece"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.14",
+  "titulo": "Reproductor CD nuevo, icono 3D y galería opaca",
+  "agrega": [
+   "Reproductor CD con panel de acrílico, placa negra, LEDs, pantalla azul de 7 segmentos y mecanismo transparente; Expulsar/Cargar disco",
+   "Icono 3D del CD (modelo \"Compact Disc\" de SEMA Game Studio, CC-BY 4.0, Sketchfab)"
+  ],
+  "quita": [
+   "Transparencia de las portadas en la galería de CDs"
+  ]
+ },
+ {
+  "v": "4.13",
+  "titulo": "Contorno de cajas CD",
+  "agrega": [
+   "Galería de CDs: contorno de la caja a la mitad de grosor y más oscuro"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.12",
+  "titulo": "Cajas de CD más reales",
+  "agrega": [
+   "Galería de CDs: caja con lomo negro a la izquierda y tapa transparente, y el deslizar ahora es al revés (hacia abajo = siguiente)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.11",
+  "titulo": "Galería de CDs como bandeja",
+  "agrega": [
+   "Galería de CDs rehecha: cajas paradas en fila hacia el fondo, la del frente se vuelca al deslizar; filtros por idioma y tipo arriba"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.10",
+  "titulo": "Disco original en el reproductor CD",
+  "agrega": [
+   "El reproductor CD usa la etiqueta original del disco (Sello.jpg que dejan los agentes) y, si no hay, la portada"
+  ],
+  "quita": []
+ },
+>>>>>>> android-nuevo
  {
   "v": "4.9",
   "titulo": "CDs",
@@ -327,9 +582,16 @@
   "v": "1.91",
   "titulo": "Subida automática, pausa y cola de subida",
   "agrega": [
+<<<<<<< windows
    "«Subir todo ahora» en Ajustes → Subida desde el equipo, con «Pausar subida» y cola de subida (pendientes, subidos y errores, con «Reintentar»)",
    "Si se corta la red, reintenta con espera creciente; sube primero los temas sueltos pequeños y después los discos grandes",
    "La subida automática en segundo plano y la guía de ahorro de energía son solo de Android"
+=======
+   "Subida automática diaria con la app cerrada (WorkManager), solo con Wi-Fi si quieres, y «Subir todo ahora» en Ajustes → Subida desde el teléfono",
+   "Botón «Pausar subida» (frena la subida a mano y en segundo plano) y «Quitar ahorro de energía» con guía para Xiaomi",
+   "Cola de subida: pendientes, subidos y errores, con «Reintentar»",
+   "Si se corta la red, reintenta con espera creciente; sube primero los temas sueltos pequeños y después los discos grandes"
+>>>>>>> android-nuevo
   ],
   "quita": []
  },
@@ -353,11 +615,19 @@
  },
  {
   "v": "1.88",
+<<<<<<< windows
   "titulo": "Subir lo nuevo del equipo a la nube",
   "agrega": [
    "Carpeta local: «Subir lo nuevo a la nube» sube a tu nube lo que aún no está, como Artista/Disco/Tema, y quita «Artista - » del nombre del archivo",
    "«Ver qué subiría» muestra la lista antes de tocar nada; no pisa archivos de la nube y verifica el tamaño de cada copia",
    "Opciones: revisar al abrir la app y borrar del equipo tras subir (apagado por defecto)"
+=======
+  "titulo": "Subir lo nuevo del teléfono a la nube",
+  "agrega": [
+   "Carpeta local: «Subir lo nuevo a la nube» sube a tu nube lo que aún no está, como Artista/Disco/Tema, y quita «Artista - » del nombre del archivo",
+   "«Ver qué subiría» muestra la lista antes de tocar nada; no pisa archivos de la nube y verifica el tamaño de cada copia",
+   "Opciones: revisar al abrir la app y borrar del teléfono tras subir (apagado por defecto)"
+>>>>>>> android-nuevo
   ],
   "quita": []
  },
@@ -1312,6 +1582,7 @@
   ],
   "quita": []
  }
+<<<<<<< windows
 =======
   {
     "v": "4.30",
@@ -2792,5 +3063,7 @@
     ],
     "quita": []
   }
+>>>>>>> android-nuevo
+=======
 >>>>>>> android-nuevo
 ]
