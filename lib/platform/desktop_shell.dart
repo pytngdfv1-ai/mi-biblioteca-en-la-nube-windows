@@ -1,11 +1,12 @@
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/material.dart';
+import '../widgets/app_shell.dart';
 import 'package:flutter/services.dart';
 
 import '../audio/player_service.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+GlobalKey<NavigatorState> get navigatorKey => AppShell.navKey;
 
 /// Atajos de escritorio: Espacio = play/pausa, ←/→ = tema anterior/siguiente,
 /// Esc = volver. Se ignoran mientras se escribe en un campo de texto.

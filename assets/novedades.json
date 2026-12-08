@@ -1,5 +1,40 @@
 [
  {
+  "v": "4.43",
+  "titulo": "Barra inferior, mini reproductor y gestos",
+  "agrega": [
+   "Barra inferior: Inicio, Bibliotecas, Buscar y Ajustes",
+   "Mini reproductor siempre visible",
+   "Galería: mantén pulsado para detalles, doble toque para portada completa, pellizco para el tamaño",
+   "Pantalla de bloqueo con el medio (disco, CD o casete)",
+   "Ruedas del casete según el avance real"
+  ],
+  "quita": [
+   "Botones sueltos de la barra superior"
+  ]
+ },
+ {
+  "v": "4.41",
+  "titulo": "Entrada directa a galerías",
+  "agrega": [
+   "Al entrar a un reproductor o a Bibliotecas se abre directo la galería"
+  ],
+  "quita": [
+   "Galería 3D y su menú",
+   "Pantalla de cajones previa"
+  ]
+ },
+ {
+  "v": "4.40",
+  "titulo": "Galería 3D optimizada",
+  "agrega": [
+   "Dibuja solo al moverse (menos batería y calor)",
+   "Resolución y texturas más ligeras, sin reflejos ni niebla",
+   "4 artefactos construidos a la vez"
+  ],
+  "quita": []
+ },
+ {
   "v": "4.39",
   "titulo": "Galería 3D más rápida y colores fieles",
   "agrega": [

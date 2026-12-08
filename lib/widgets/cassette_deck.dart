@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../platform/haptic.dart';
+import '../data/track_durations.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -132,7 +133,13 @@ class _CassetteDeckState extends State<CassetteDeck> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final v = widget.vinyl;
     final n = math.max(1, v.tracks.length);
-    final overall = ((widget.trackIndex + widget.progress) / n).clamp(0.0, 1.0).toDouble();
+    // Avance real: pesa cada tema por su duración (aprendida al reproducir), no por igual.
+    var overall = ((widget.trackIndex + widget.progress) / n).clamp(0.0, 1.0).toDouble();
+    if (n <= 31) {
+      final b = TrackDurations.bounds(v.id, n);
+      final i = widget.trackIndex.clamp(0, n - 1).toInt();
+      overall = (b[i] + widget.progress.clamp(0.0, 1.0) * (b[i + 1] - b[i])).clamp(0.0, 1.0).toDouble();
+    }
     final sideB = n > 1 && widget.trackIndex >= (n / 2).ceil();
     final tint = HSLColor.fromAHSL(1, v.hue % 360, 0.62, 0.5).toColor();
     _st.overall = overall;

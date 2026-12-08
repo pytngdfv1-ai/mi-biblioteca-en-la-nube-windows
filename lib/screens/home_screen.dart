@@ -37,6 +37,7 @@ import 'crate_screen.dart';
 import 'covers_screen.dart';
 import 'koofr_screen.dart';
 import 'library_actions.dart';
+import '../widgets/app_shell.dart';
 import 'local_screen.dart';
 
 /// Pantalla principal: un cajón de madera por biblioteca
@@ -57,6 +58,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _releaseTilt = Tilt.instance.acquire();
+    AppShell.store = widget.store;
+    AppShell.onLibraries = _libraries;
+    WidgetsBinding.instance.addPostFrameCallback((_) => AppShell.enabled.value = true);
     LibrarySync.newCount.addListener(_announceNew);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _announceNew();
@@ -83,6 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     LibrarySync.newCount.removeListener(_announceNew);
     _releaseTilt?.call();
+    AppShell.onLibraries = null;
     super.dispose();
   }
 
@@ -270,66 +275,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   onPressed: () => UiSettings.setHome(!ring),
                 ),
               ),
-              IconButton(
-                tooltip: 'Buscar',
-                icon: const Icon(Icons.search),
-                onPressed: () => _push(SearchScreen(store: widget.store)),
-              ),
-              PopupMenuButton<String>(
-                icon: const Icon(Icons.add_circle_outline),
-                tooltip: 'Agregar',
-                onSelected: (v) {
-                  switch (v) {
-                    case 'koofr':
-                      _push(KoofrScreen(store: widget.store));
-                    case 'local':
-                      _push(LocalScreen(store: widget.store));
-                    case 'disc':
-                      addDisc(context, widget.store);
-                    case 'about':
-                      _push(const AboutScreen());
-                    case 'playlists':
-                      _push(PlaylistsScreen(vinyls: widget.store));
-                    case 'dups':
-                      _push(DuplicatesScreen(store: widget.store));
-                    case 'newfolder':
-                      if (KoofrAccounts.list.isEmpty) {
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(const SnackBar(content: Text('Primero conecta la nube (Koofr)')));
-                      } else {
-                        showDialog<void>(context: context, builder: (_) => const NewCloudFolderDialog());
-                      }
-                    case 'pending':
-                      _push(PendingScreen(store: widget.store));
-                    case 'eq':
-                      _push(const EqualizerScreen());
-                    case 'studio':
-                      _push(CoverStudioScreen(store: widget.store));
-                    case 'backup':
-                      _push(BackupScreen(store: widget.store));
-                    case 'settings':
-                      showLibrarySettings(context, store: widget.store);
-                    case 'clear':
-                      confirmClearLibrary(context, widget.store);
-                  }
-                },
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'koofr', child: Text('Conectar nube (Koofr)')),
-                  PopupMenuItem(value: 'local', child: Text('Carpeta del equipo')),
-                  PopupMenuItem(value: 'disc', child: Text('Agregar disco a mano')),
-                  PopupMenuItem(value: 'playlists', child: Text('Playlists')),
-                  PopupMenuItem(value: 'dups', child: Text('Duplicados')),
-                  PopupMenuItem(value: 'newfolder', child: Text('Carpeta nueva en la nube')),
-                  PopupMenuItem(value: 'pending', child: Text('Pendientes (sin portada o PDF)')),
-                  PopupMenuItem(value: 'studio', child: Text('Cover Studio (portadas y PDF)')),
-                  PopupMenuDivider(),
-                  PopupMenuItem(value: 'eq', child: Text('Ecualizador')),
-                  PopupMenuItem(value: 'backup', child: Text('Copia de seguridad')),
-                  PopupMenuItem(value: 'settings', child: Text('Ajustes de biblioteca')),
-                  PopupMenuItem(value: 'about', child: Text('Acerca de')),
-                  PopupMenuItem(value: 'clear', child: Text('Borrar todo')),
-                ],
-              ),
             ],
           ),
           body: ValueListenableBuilder<bool>(
@@ -363,31 +308,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
                     ],
-                  ),
-          ),
-          bottomNavigationBar: ValueListenableBuilder<Vinyl?>(
-            valueListenable: PlayerService.instance.nowPlaying,
-            builder: (_, v, __) => v == null
-                ? const SizedBox.shrink()
-                : SafeArea(
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      // Row (no Align): Align llenaría toda la pantalla en la barra inferior.
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Flexible(
-                            child: NowPlayingChip(
-                              onOpen: (v) => openPlaying(
-                                context,
-                                widget.store,
-                                widget.store.items.firstWhere((e) => e.id == v.id, orElse: () => v),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                   ),
           ),
         );
@@ -743,5 +663,69 @@ class HomeCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+
+/// Entradas del menú de Ajustes (barra inferior).
+class HomeMenuEntry {
+  const HomeMenuEntry(this.key, this.label);
+  final String key;
+  final String label;
+}
+
+const homeMenuEntries = <HomeMenuEntry>[
+  HomeMenuEntry('koofr', 'Conectar nube (Koofr)'),
+  HomeMenuEntry('local', 'Carpeta del equipo'),
+  HomeMenuEntry('disc', 'Agregar disco a mano'),
+  HomeMenuEntry('playlists', 'Playlists'),
+  HomeMenuEntry('dups', 'Duplicados'),
+  HomeMenuEntry('newfolder', 'Carpeta nueva en la nube'),
+  HomeMenuEntry('pending', 'Pendientes (sin portada o PDF)'),
+  HomeMenuEntry('studio', 'Cover Studio (portadas y PDF)'),
+  HomeMenuEntry('-', ''),
+  HomeMenuEntry('eq', 'Ecualizador'),
+  HomeMenuEntry('backup', 'Copia de seguridad'),
+  HomeMenuEntry('settings', 'Ajustes de biblioteca'),
+  HomeMenuEntry('guide', 'Guía'),
+  HomeMenuEntry('about', 'Acerca de'),
+  HomeMenuEntry('clear', 'Borrar todo'),
+];
+
+void runHomeAction(BuildContext context, VinylStore store, String v) {
+  void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  switch (v) {
+    case 'koofr':
+      push(KoofrScreen(store: store));
+    case 'local':
+      push(LocalScreen(store: store));
+    case 'disc':
+      addDisc(context, store);
+    case 'about':
+      push(const AboutScreen());
+    case 'guide':
+      push(const GuideScreen());
+    case 'playlists':
+      push(PlaylistsScreen(vinyls: store));
+    case 'dups':
+      push(DuplicatesScreen(store: store));
+    case 'newfolder':
+      if (KoofrAccounts.list.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Primero conecta la nube (Koofr)')));
+      } else {
+        showDialog<void>(context: context, builder: (_) => const NewCloudFolderDialog());
+      }
+    case 'pending':
+      push(PendingScreen(store: store));
+    case 'eq':
+      push(const EqualizerScreen());
+    case 'studio':
+      push(CoverStudioScreen(store: store));
+    case 'backup':
+      push(BackupScreen(store: store));
+    case 'settings':
+      showLibrarySettings(context, store: store);
+    case 'clear':
+      confirmClearLibrary(context, store);
   }
 }
