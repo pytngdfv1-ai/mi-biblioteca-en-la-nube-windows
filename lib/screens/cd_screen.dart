@@ -112,7 +112,7 @@ class _CdScreenState extends State<CdScreen> with SingleTickerProviderStateMixin
   }
 
   Widget _panel(double pw, double ph, String lcd, String tm, double prog) {
-    final d = pw * .72;
+    final d = pw * .60;
     final cy = ph * .505;
     return Container(
       width: pw,
@@ -126,14 +126,8 @@ class _CdScreenState extends State<CdScreen> with SingleTickerProviderStateMixin
       child: ClipRRect(
         borderRadius: BorderRadius.circular(10),
         child: Stack(children: [
-          // Placa negra.
-          Positioned(
-            left: pw * .07,
-            right: pw * .07,
-            top: ph * .17,
-            height: ph * .31,
-            child: CustomPaint(painter: _PcbPainter()),
-          ),
+          // Placa negra en L.
+          Positioned.fill(child: CustomPaint(painter: _PcbPainter())),
           // Barra de LEDs verdes.
           Positioned(left: pw * .12, top: ph * .185, width: pw * .30, height: 6, child: CustomPaint(painter: _LedBar(_playing ? math.max(.08, prog) : 0))),
           // Pantalla.
@@ -149,8 +143,8 @@ class _CdScreenState extends State<CdScreen> with SingleTickerProviderStateMixin
                 Container(width: 9, height: 11, decoration: BoxDecoration(color: const Color(0xFF1B1D1F), borderRadius: BorderRadius.circular(2), border: Border.all(color: const Color(0xFF55595D)))),
               ]),
             ),
-          // Soporte transparente del láser y portapilas con la pila.
-          Positioned(left: pw * .40, top: cy + d / 2 - 6, width: pw * .20, height: ph * .075, child: DecoratedBox(decoration: BoxDecoration(color: const Color(0x22FFFFFF), border: Border.all(color: const Color(0x66FFFFFF)), borderRadius: BorderRadius.circular(5)))),
+          // Mecanismo transparente, motor, cables.
+          Positioned.fill(child: CustomPaint(painter: _Mech2(cy))),
           Positioned(left: pw * .24, top: ph * .835, width: pw * .52, height: ph * .075, child: CustomPaint(painter: _Battery())),
           // Mecanismo y disco.
           Positioned(
@@ -304,30 +298,35 @@ class _Silk extends StatelessWidget {
   Widget build(BuildContext context) => Text(t, style: const TextStyle(fontSize: 9, letterSpacing: 1.2, fontWeight: FontWeight.w700, color: Color(0xFFE9ECEE)));
 }
 
-/// Placa negra: antena, chip grande, condensadores, componentes SMD y conectores.
+/// Placa negra en L: antena, chip grande, condensadores, SMD y conector plano.
 class _PcbPainter extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
-    c.drawRRect(RRect.fromRectAndRadius(Offset.zero & s, const Radius.circular(3)), Paint()..color = const Color(0xFF0A0B0C));
+    final w = s.width, h = s.height;
+    final top = Rect.fromLTRB(w * .07, h * .17, w * .93, h * .48);
+    final right = Rect.fromLTRB(w * .60, h * .47, w * .93, h * .80);
+    final path = Path()..addRRect(RRect.fromRectAndRadius(top, const Radius.circular(3)))..addRRect(RRect.fromRectAndRadius(right, const Radius.circular(3)));
+    c.save();
+    c.clipPath(path);
+    c.drawRect(Offset.zero & s, Paint()..color = const Color(0xFF0A0B0C));
     final tr = Paint()..style = PaintingStyle.stroke..strokeWidth = .8..color = const Color(0xFF22272A);
     final rnd = math.Random(11);
-    for (var i = 0; i < 34; i++) {
-      final y = s.height * rnd.nextDouble(), x = s.width * rnd.nextDouble();
+    for (var i = 0; i < 70; i++) {
+      final x = w * (.07 + .86 * rnd.nextDouble()), y = h * (.17 + .63 * rnd.nextDouble());
       c.drawPath(Path()..moveTo(x, y)..lineTo(x + 18 + rnd.nextDouble() * 40, y)..lineTo(x + 30 + rnd.nextDouble() * 40, y + 10), tr);
     }
-    // Antena en zigzag (arriba a la izquierda).
-    final ant = Path()..moveTo(6, s.height * .30);
-    for (var k = 0; k < 7; k++) {
-      ant.lineTo(6 + k * 5.0, s.height * (k.isEven ? .12 : .30));
-    }
-    c.drawPath(ant, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xFF3A4044));
-    // SMD dispersos.
     final gold = Paint()..color = const Color(0xFF8E7B3C), gray = Paint()..color = const Color(0xFF3B4146);
-    for (var i = 0; i < 70; i++) {
-      c.drawRect(Rect.fromLTWH(s.width * (.05 + .88 * rnd.nextDouble()), s.height * (.05 + .9 * rnd.nextDouble()), 3 + rnd.nextInt(3).toDouble(), 2), rnd.nextBool() ? gold : gray);
+    for (var i = 0; i < 160; i++) {
+      c.drawRect(Rect.fromLTWH(w * (.07 + .86 * rnd.nextDouble()), h * (.17 + .63 * rnd.nextDouble()), 3 + rnd.nextInt(3).toDouble(), 2), rnd.nextBool() ? gold : gray);
     }
+    // Antena en zigzag.
+    final ant = Path()..moveTo(w * .09, h * .30);
+    for (var k = 0; k < 8; k++) {
+      ant.lineTo(w * .09 + k * 5.0, h * (k.isEven ? .245 : .30));
+    }
+    c.drawPath(ant, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xFF4A5156));
     // Chip grande (cuadrado con patas).
-    final cx = s.width * .30, cy = s.height * .62, cs = s.height * .30;
+    final cx = w * .30, cy = h * .40, cs = h * .085;
     c.drawRect(Rect.fromCenter(center: Offset(cx, cy), width: cs, height: cs), Paint()..color = const Color(0xFF141618));
     final pin = Paint()..color = const Color(0xFF666E75);
     for (var i = 0; i < 12; i++) {
@@ -337,19 +336,106 @@ class _PcbPainter extends CustomPainter {
       c.drawRect(Rect.fromLTWH(cx - cs / 2 - 2, cy + t, 2, 1.5), pin);
       c.drawRect(Rect.fromLTWH(cx + cs / 2, cy + t, 2, 1.5), pin);
     }
-    // Condensadores electrolíticos (vistos desde arriba).
-    for (final o in const [[.07, .45], [.07, .70], [.14, .86], [.62, .58], [.70, .78], [.86, .52]]) {
-      final p = Offset(s.width * o[0], s.height * o[1]);
-      c.drawCircle(p, 6, Paint()..color = const Color(0xFF2A2F33));
-      c.drawCircle(p, 6, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xFF59616A));
-      c.drawCircle(p, 2.2, Paint()..color = const Color(0xFF14171A));
+    // Circuitos integrados pequeños.
+    void ic(double fx, double fy, double iw, double ih) {
+      final r = Rect.fromLTWH(w * fx, h * fy, iw, ih);
+      c.drawRect(r, Paint()..color = const Color(0xFF16191B));
+      for (var i = 0; i < 5; i++) {
+        c.drawRect(Rect.fromLTWH(r.left + 2 + i * (iw - 4) / 5, r.top - 2, 1.5, 2), pin);
+        c.drawRect(Rect.fromLTWH(r.left + 2 + i * (iw - 4) / 5, r.bottom, 1.5, 2), pin);
+      }
     }
-    // Zócalo / conector dorado.
-    c.drawRect(Rect.fromLTWH(s.width * .80, s.height * .08, 9, s.height * .22), Paint()..color = const Color(0xFFB9A24A));
+    ic(.70, .35, 30, 11);
+    ic(.62, .40, 22, 9);
+    ic(.74, .53, 28, 10);
+    ic(.82, .66, 24, 9);
+    ic(.66, .74, 26, 9);
+    // Condensadores electrolíticos (vistos desde arriba).
+    for (final o in const [[.11, .36], [.11, .44], [.18, .45], [.55, .22], [.86, .39], [.70, .62], [.80, .60], [.87, .73], [.66, .67]]) {
+      final q = Offset(w * o[0], h * o[1]);
+      c.drawCircle(q, 6.5, Paint()..color = const Color(0xFF2A2F33));
+      c.drawCircle(q, 6.5, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xFF59616A));
+      c.drawCircle(q, 2.4, Paint()..color = const Color(0xFF14171A));
+    }
+    // Bobina / inductor.
+    c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * .46, h * .43, 14, 10), const Radius.circular(2)), Paint()..color = const Color(0xFF30363A));
+    // Zócalo dorado y conector plano (FFC).
+    c.drawRect(Rect.fromLTWH(w * .80, h * .18, 9, h * .10), Paint()..color = const Color(0xFFB9A24A));
+    c.drawRect(Rect.fromLTWH(w * .615, h * .55, w * .075, 6), Paint()..color = const Color(0xFFB9A24A));
+    c.drawRect(Rect.fromLTWH(w * .615, h * .55 + 6, w * .075, h * .06), Paint()..color = const Color(0xFF2A2D30));
+    c.restore();
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
+}
+
+/// Mecanismo de acrílico: motor del eje, motor del carro, riel, láser con aviso, cables y tornillos con separador.
+class _Mech2 extends CustomPainter {
+  _Mech2(this.cy);
+  final double cy;
+  void _standoff(Canvas c, Offset o) {
+    c.drawCircle(o, 8, Paint()..color = const Color(0x33FFFFFF));
+    c.drawCircle(o, 8, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x99FFFFFF));
+    c.drawCircle(o, 3.8, Paint()..color = const Color(0xFF0A0A0A));
+    c.drawCircle(o.translate(-1, -1), 1.2, Paint()..color = const Color(0x88FFFFFF));
+  }
+
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height, cx = w / 2;
+    final body = RRect.fromRectAndRadius(Rect.fromLTRB(w * .22, cy - w * .21, w * .70, cy + w * .42), Radius.circular(w * .07));
+    c.drawRRect(body, Paint()..color = const Color(0x22FFFFFF));
+    c.drawRRect(body, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.3..color = const Color(0x88FFFFFF));
+    c.drawRRect(body.deflate(5), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x33FFFFFF));
+    // Motor del eje (arriba).
+    final mc = Offset(cx, cy);
+    c.drawCircle(mc, w * .20, Paint()..color = const Color(0x33FFFFFF));
+    c.drawCircle(mc, w * .20, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0xAAFFFFFF));
+    c.drawCircle(mc, w * .16, Paint()..shader = const RadialGradient(colors: [Color(0xFF8A9298), Color(0xFF3A3F43)]).createShader(Rect.fromCircle(center: mc, radius: w * .16)));
+    c.drawCircle(mc, w * .16, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xFFB9C2CA));
+    // Motor del carro (izquierda).
+    final mm = Rect.fromLTWH(w * .245, cy + w * .13, w * .085, w * .12);
+    c.drawRRect(RRect.fromRectAndRadius(mm, const Radius.circular(2)), Paint()..color = const Color(0xFF5A6066));
+    c.drawRRect(RRect.fromRectAndRadius(mm, const Radius.circular(2)), Paint()..style = PaintingStyle.stroke..color = const Color(0xFF9AA3AA));
+    c.drawRect(Rect.fromLTWH(mm.left + 3, mm.top + 4, mm.width - 6, 3), Paint()..color = const Color(0xFFB9A24A));
+    // Riel.
+    c.drawLine(Offset(w * .38, cy + w * .06), Offset(w * .38, cy + w * .40), Paint()..color = const Color(0xCCFFFFFF)..strokeWidth = 2.4);
+    // Carro con el láser y la lente.
+    final cr = Rect.fromLTWH(w * .41, cy + w * .20, w * .21, w * .15);
+    c.drawRRect(RRect.fromRectAndRadius(cr, const Radius.circular(3)), Paint()..color = const Color(0xE61C1F21));
+    c.drawCircle(cr.center.translate(w * .04, 0), w * .035, Paint()..color = const Color(0xFF050606));
+    c.drawCircle(cr.center.translate(w * .04, 0), w * .035, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.4..color = const Color(0xFF8A9299));
+    // Triángulo de aviso láser.
+    final tc = Offset(w * .31, cy + w * .30);
+    c.drawPath(Path()..moveTo(tc.dx, tc.dy - 9)..lineTo(tc.dx + 9, tc.dy + 7)..lineTo(tc.dx - 9, tc.dy + 7)..close(), Paint()..color = const Color(0x99000000));
+    c.drawPath(Path()..moveTo(tc.dx, tc.dy - 9)..lineTo(tc.dx + 9, tc.dy + 7)..lineTo(tc.dx - 9, tc.dy + 7)..close(), Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xFFE9E9E9));
+    // Cable plano del carro a la placa.
+    c.drawPath(Path()..moveTo(cr.right, cr.center.dy)..cubicTo(w * .70, cy + w * .22, w * .64, h * .66, w * .65, h * .60), Paint()..style = PaintingStyle.stroke..strokeWidth = 5..color = const Color(0xCCC9A24A));
+    // Cables trenzados (negro y blanco) de la placa al motor.
+    final a = Offset(cx + w * .02, h * .47), b = Offset(cx, cy - w * .20);
+    for (var k = 0; k < 2; k++) {
+      final p = Path();
+      for (var i = 0; i <= 24; i++) {
+        final t = i / 24;
+        final x = a.dx + (b.dx - a.dx) * t + math.sin(t * math.pi * 6 + k * math.pi) * 3.2;
+        final y = a.dy + (b.dy - a.dy) * t;
+        i == 0 ? p.moveTo(x, y) : p.lineTo(x, y);
+      }
+      c.drawPath(p, Paint()..style = PaintingStyle.stroke..strokeWidth = 2.2..color = k == 0 ? const Color(0xFF050505) : const Color(0xFFE8E8E8));
+    }
+    // Cables finos hacia la pila.
+    final thin = Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0xBBFFFFFF);
+    c.drawPath(Path()..moveTo(w * .83, h * .78)..cubicTo(w * .88, h * .84, w * .75, h * .80, w * .70, h * .84), thin);
+    c.drawPath(Path()..moveTo(w * .33, cy + w * .38)..cubicTo(w * .30, h * .80, w * .28, h * .82, w * .30, h * .845), thin);
+    // Tornillos con separador transparente alrededor del mecanismo.
+    _standoff(c, Offset(w * .20, cy - w * .20));
+    _standoff(c, Offset(w * .72, cy + w * .26));
+    _standoff(c, Offset(w * .22, cy + w * .36));
+  }
+
+  @override
+  bool shouldRepaint(covariant _Mech2 old) => old.cy != cy;
 }
 
 class _LedBar extends CustomPainter {

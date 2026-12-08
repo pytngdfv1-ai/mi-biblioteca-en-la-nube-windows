@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../data/cajon.dart';
 import '../data/play_mode.dart';
-import '../data/ui_settings.dart';
 import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
 import '../theme.dart';
 import '../widgets/ring_360.dart';
 import 'cd_gallery_screen.dart';
-import 'covers_screen.dart';
-import 'crate_screen.dart';
 import 'home_screen.dart';
 
 /// Un reproductor (tocadiscos, deck o cinta abierta): todas las bibliotecas, vistas y
@@ -47,11 +44,12 @@ class _ModeScreenState extends State<ModeScreen> {
       };
 
   void _open(Cajon c) {
-    final page = widget.mode == PlayMode.cd
-        ? CdGalleryScreen(store: widget.store, cajon: c, title: c.name) as Widget
-        : !UiSettings.libRing.value && (c.kind == CajonKind.covers || c.kind == CajonKind.singles)
-            ? CoversScreen(store: widget.store, cajon: c) as Widget
-            : CrateScreen(store: widget.store, cajon: c, title: c.name);
+    final kind = switch (widget.mode) {
+      PlayMode.cd => GalleryKind.cd,
+      PlayMode.cassette || PlayMode.walkman => GalleryKind.cassette,
+      _ => GalleryKind.vinyl,
+    };
+    final Widget page = CdGalleryScreen(store: widget.store, cajon: c, title: c.name, kind: kind, mode: widget.mode);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)).then((_) {
       ViewMode.current = widget.mode;
       if (mounted) setState(() {});

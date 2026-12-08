@@ -1314,6 +1314,81 @@
  }
 =======
   {
+    "v": "4.30",
+    "titulo": "Grosor real en las galerías",
+    "agrega": [
+      "En la pila, los LP se ven delgados, los CD más gruesos y los cassettes los más gruesos"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.29",
+    "titulo": "Color de relleno de cassettes",
+    "agrega": [
+      "Las bandas de la caja de cassette toman el color de los bordes de la portada, como en el reproductor"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.28",
+    "titulo": "Caja de cassette en la galería",
+    "agrega": [
+      "Cassettes con caja clara, portada cuadrada centrada y bandas superior e inferior iguales"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.27",
+    "titulo": "Galería de cassettes: volteo corregido",
+    "agrega": [
+      "Al pasar un cassette ya no se agranda tapando la pantalla"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.26",
+    "titulo": "Cassettes en vertical",
+    "agrega": [
+      "La galería de cassettes los muestra en vertical, como la caja real"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.25",
+    "titulo": "Galerías en todos los reproductores",
+    "agrega": [
+      "Cada reproductor (tocadiscos, deck, CD, iPod, Walkman) abre su galería adaptada: cajas de CD, cassettes de frente o fundas de disco"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.24",
+    "titulo": "Galerías de cassettes y discos; sin cinta abierta",
+    "agrega": [
+      "Bibliotecas de cassettes (de frente) y de discos (LP grandes y 7 pulgadas pequeños) con galería de cajas como la de CDs",
+      "Icono de Reproductores actualizado"
+    ],
+    "quita": [
+      "Reproductor de cinta abierta del menú"
+    ]
+  },
+  {
+    "v": "4.22",
+    "titulo": "Más detalles en el reproductor CD",
+    "agrega": [
+      "Placa en L con conector plano, motor del eje, motor del carro, riel, láser con aviso, cables trenzados y finos, tornillos con separador"
+    ],
+    "quita": []
+  },
+  {
+    "v": "4.21",
+    "titulo": "CD más chico en el reproductor",
+    "agrega": [
+      "El disco se ve más pequeño para apreciar la pantalla"
+    ],
+    "quita": []
+  },
+  {
     "v": "4.20",
     "titulo": "Corrección del reproductor CD",
     "agrega": [
