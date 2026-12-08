@@ -1,3 +1,4 @@
+import '../widgets/app_shell.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class _ReelScreenState extends State<ReelScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    AppShell.hide();
     _tick = createTicker(_onTick)..start();
     _load();
   }
@@ -70,6 +72,7 @@ class _ReelScreenState extends State<ReelScreen> with SingleTickerProviderStateM
   void dispose() {
     _tick.dispose();
     _t.dispose();
+    AppShell.show();
     super.dispose();
   }
 

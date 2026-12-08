@@ -1,3 +1,4 @@
+import '../widgets/app_shell.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -76,6 +77,7 @@ class _StageScreenState extends State<StageScreen> {
   @override
   void initState() {
     super.initState();
+    AppShell.hide();
     _start();
     _loadBg();
   }
@@ -368,6 +370,12 @@ class _StageScreenState extends State<StageScreen> {
 
   void _prev() => _audio.goTrack((_audio.player.currentIndex ?? 0) - 1);
   void _next() => _audio.goTrack((_audio.player.currentIndex ?? 0) + 1);
+
+  @override
+  void dispose() {
+    AppShell.show();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

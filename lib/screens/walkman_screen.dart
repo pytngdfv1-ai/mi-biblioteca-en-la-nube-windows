@@ -1,3 +1,4 @@
+import '../widgets/app_shell.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -46,6 +47,7 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
   @override
   void initState() {
     super.initState();
+    AppShell.hide();
     _loadBattery();
     _loadFace();
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
@@ -111,6 +113,7 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
     _timer?.cancel();
     _seek?.cancel();
     _spin.dispose();
+    AppShell.show();
     super.dispose();
   }
 

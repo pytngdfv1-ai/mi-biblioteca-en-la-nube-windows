@@ -1,3 +1,4 @@
+import '../widgets/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -24,6 +25,7 @@ class _DjScreenState extends State<DjScreen> {
   @override
   void initState() {
     super.initState();
+    AppShell.hide();
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -34,6 +36,7 @@ class _DjScreenState extends State<DjScreen> {
     _feed.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    AppShell.show();
     super.dispose();
   }
 

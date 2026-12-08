@@ -1,3 +1,4 @@
+import '../widgets/app_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -25,6 +26,7 @@ class _DjLiveScreenState extends State<DjLiveScreen> {
   @override
   void initState() {
     super.initState();
+    AppShell.hide();
     SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   }
@@ -34,6 +36,7 @@ class _DjLiveScreenState extends State<DjLiveScreen> {
     // Al salir, la música sigue: la sesión vive en DjSession (se detiene con el botón de stop).
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    AppShell.show();
     super.dispose();
   }
 

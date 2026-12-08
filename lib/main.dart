@@ -27,6 +27,7 @@ import 'platform/audio_hook.dart';
 import 'platform/desktop_shell.dart';
 import 'platform/updater.dart';
 import 'theme.dart';
+import 'widgets/app_shell.dart';
 import 'zoom_nav.dart';
 
 Future<void> main() async {
@@ -91,13 +92,14 @@ class VinylApp extends StatelessWidget {
     return MaterialApp(
       title: 'Mi Biblioteca en la nube',
       debugShowCheckedModeBanner: false,
-      navigatorKey: navigatorKey,
+      navigatorKey: AppShell.navKey,
+      navigatorObservers: [AppShell.observer],
       scrollBehavior: const DesktopScrollBehavior(),
       theme: buildAppTheme(),
       builder: (context, child) => Listener(
         // La luz del brillo sigue al ratón (en Android usa el acelerómetro).
         onPointerHover: (e) => Tilt.instance.pointer(e.position, MediaQuery.sizeOf(context)),
-        child: ZoomNav.root(DesktopShortcuts(child: child ?? const SizedBox.shrink())),
+        child: AppShell(child: ZoomNav.root(DesktopShortcuts(child: child ?? const SizedBox.shrink()))),
       ),
       home: SplashScreen(store: store, ready: ready),
     );
