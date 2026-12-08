@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../data/agent_request.dart';
 
 import '../audio/player_service.dart';
 import '../data/cajon.dart';
@@ -152,6 +153,12 @@ class _CrateScreenState extends State<CrateScreen> {
               onTap: () => Navigator.pop(ctx, 'view'),
             ),
             ListTile(
+              leading: const Icon(Icons.smart_toy_outlined),
+              title: const Text('Enviar pedido al agente'),
+              subtitle: const Text('Ordena, renombra y completa los datos de este disco', style: TextStyle(fontSize: 12)),
+              onTap: () => Navigator.pop(ctx, 'agent'),
+            ),
+            ListTile(
               leading: const Icon(Icons.delete_outline),
               title: const Text('Borrar de la biblioteca'),
               onTap: () => Navigator.pop(ctx, 'del'),
@@ -163,6 +170,9 @@ class _CrateScreenState extends State<CrateScreen> {
     if (!mounted || act == null) return;
     if (act == 'view') {
       await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ObjectViewerScreen(vinyl: v)));
+    } else if (act == 'agent') {
+      final m = await AgentRequest.pedirDisco(v);
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
     } else {
       _confirmDelete(v);
     }

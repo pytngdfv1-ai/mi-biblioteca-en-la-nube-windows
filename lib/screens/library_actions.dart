@@ -16,6 +16,7 @@ import 'agent_screen.dart';
 import 'novedades_screen.dart';
 import 'cover_suggest_screen.dart';
 import 'custom_discs_screen.dart';
+import 'cd_screen.dart';
 import 'ipod_screen.dart';
 import 'walkman_screen.dart';
 import 'cloud_space_screen.dart';
@@ -32,6 +33,9 @@ Future<void> openStage(BuildContext context, VinylStore store, Vinyl v) {
   }
   if (ViewMode.current == PlayMode.reel) {
     return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReelScreen(vinyl: v)));
+  }
+  if (ViewMode.current == PlayMode.cd) {
+    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CdScreen(vinyl: v)));
   }
   if (ViewMode.current == PlayMode.walkman) {
     return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WalkmanScreen(vinyl: v)));
@@ -104,15 +108,21 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               leading: const Icon(Icons.image_search),
               title: const Text('Portadas sugeridas'),
               subtitle: const Text('Guarda en la carpeta la portada incrustrada o encontrada', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => CoverSuggestScreen(store: store!))),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => CoverSuggestScreen(store: store!))),
             ),
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.cloud_upload),
+<<<<<<< windows
               title: const Text('Subida desde el equipo'),
               subtitle: const Text('Pausa, cola y reintentos', style: TextStyle(fontSize: 12)),
               onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => UploadSettingsScreen(store: store!))),
+=======
+              title: const Text('Subida desde el equipo'),
+              subtitle: const Text('Automática, pausa, cola y reintentos', style: TextStyle(fontSize: 12)),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => UploadSettingsScreen(store: store!))),
+>>>>>>> android-nuevo
             ),
             ListTile(
               dense: true,
@@ -120,7 +130,7 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               leading: const Icon(Icons.library_music),
               title: const Text('Discos personalizados'),
               subtitle: const Text('Arma discos y cassettes con collage de portada', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => CustomDiscsScreen(store: store!))),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => CustomDiscsScreen(store: store!))),
             ),
             ValueListenableBuilder<bool>(
               valueListenable: Objetos3dFlag.enabled,
@@ -139,7 +149,7 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
                     dense: true,
                     contentPadding: const EdgeInsets.only(left: 40),
                     title: const Text('Ver objetos 3D'),
-                    onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => AgentObjectsScreen(store: store!))),
+                    onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => AgentObjectsScreen(store: store!))),
                   ),
               ]),
             ),
@@ -149,7 +159,7 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               leading: const Icon(Icons.new_releases_outlined),
               title: const Text('Novedades'),
               subtitle: const Text('Todas las actualizaciones, desde el principio', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => const NovedadesScreen())),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => const NovedadesScreen())),
             ),
             ListTile(
               dense: true,
@@ -157,7 +167,7 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               leading: const Icon(Icons.cloud_queue),
               title: const Text('Espacio en las nubes'),
               subtitle: const Text('Total y usado de cada nube', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => const CloudSpaceScreen())),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => const CloudSpaceScreen())),
             ),
             ListTile(
               dense: true,
@@ -165,7 +175,7 @@ Future<void> showLibrarySettings(BuildContext context, {VinylStore? store}) asyn
               leading: const Icon(Icons.smart_toy_outlined),
               title: const Text('Centro de agentes'),
               subtitle: const Text('Resumen, pendientes, duplicados, mal ubicados, historial y ejecutar', style: TextStyle(fontSize: 12)),
-              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(builder: (_) => AgentScreen(store: store))),
+              onTap: () => Navigator.of(ctx).push(MaterialPageRoute<void>(settings: const RouteSettings(name: 'sin-zoom'), builder: (_) => AgentScreen(store: store))),
             ),
             ListTile(
               dense: true,

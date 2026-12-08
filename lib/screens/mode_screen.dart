@@ -7,6 +7,7 @@ import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
 import '../theme.dart';
 import '../widgets/ring_360.dart';
+import 'cd_gallery_screen.dart';
 import 'covers_screen.dart';
 import 'crate_screen.dart';
 import 'home_screen.dart';
@@ -42,12 +43,15 @@ class _ModeScreenState extends State<ModeScreen> {
         PlayMode.reel => 'Cinta abierta',
         PlayMode.ipod => 'iPod',
         PlayMode.walkman => 'Walkman',
+        PlayMode.cd => 'Reproductor CD',
       };
 
   void _open(Cajon c) {
-    final page = !UiSettings.libRing.value && (c.kind == CajonKind.covers || c.kind == CajonKind.singles)
-        ? CoversScreen(store: widget.store, cajon: c) as Widget
-        : CrateScreen(store: widget.store, cajon: c, title: c.name);
+    final page = widget.mode == PlayMode.cd
+        ? CdGalleryScreen(store: widget.store, cajon: c, title: c.name) as Widget
+        : !UiSettings.libRing.value && (c.kind == CajonKind.covers || c.kind == CajonKind.singles)
+            ? CoversScreen(store: widget.store, cajon: c) as Widget
+            : CrateScreen(store: widget.store, cajon: c, title: c.name);
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)).then((_) {
       ViewMode.current = widget.mode;
       if (mounted) setState(() {});

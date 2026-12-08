@@ -1,5 +1,132 @@
 [
  {
+  "v": "4.9",
+  "titulo": "CDs",
+  "agrega": [
+   "Reproductor CD: el disco gira con tu portada, con rayas estroboscópicas, reflejos y pantalla LCD",
+   "Biblioteca de CDs: galería de cajas en acordeón por idioma y tipo (álbumes y sueltos)",
+   "Icono plano de CD (provisional)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.8",
+  "titulo": "Zoom al entrar y salir",
+  "agrega": [
+   "Al tocar un icono, la pantalla hace zoom desde ese punto; al volver, zoom inverso. No aplica a las herramientas del menú de ajustes"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.7",
+  "titulo": "Letras pegadas",
+  "agrega": [
+   "Al pegar una letra, «Falta: letras» desaparece al instante y la ficha en la nube se actualiza"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.6",
+  "titulo": "Duplicados: protección",
+  "agrega": [
+   "Al quitar un duplicado, la app ya no toca una copia que comparta carpeta con la que se conserva (podía borrar también la buena)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.5",
+  "titulo": "Gemini: enlace nuevo",
+  "agrega": [
+   "«Preguntar a Gemini» abre la herramienta nueva"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.4",
+  "titulo": "Letras: nueva fuente",
+  "agrega": [
+   "letras.com como segunda fuente de letras (en la app y en los agentes) cuando LRCLIB no tiene el tema"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.3",
+  "titulo": "Pedidos en texto a los agentes",
+  "agrega": [
+   "Centro de agentes › Pedidos: escribe lo que necesitas; el agente cumple lo que reconoce en su próxima corrida y el resto queda para Claude. Ves el estado de cada pedido"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.2",
+  "titulo": "Pedidos al agente: arreglo",
+  "agrega": [
+   "«Enviar pedido al agente» y las respuestas de Dudas se guardan en la carpeta del agente aunque se llame Musica o Música (antes daba «Sin conexión»)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.1",
+  "titulo": "Imágenes de Discogs: casete, vinilo y CD",
+  "agrega": [
+   "El agente baja de Discogs todas las imágenes de las ediciones en casete, vinilo y CD; en Información aparecen por edición y tú eliges cuál es cada una (frente, contraportada, interior, etiqueta) y puedes usarla como portada o contraportada"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.0",
+  "titulo": "Pedido al agente desde cada disco",
+  "agrega": [
+   "Mantén apretado un disco o cassette → «Enviar pedido al agente»: en su próxima corrida lo atiende primero (ordena, renombra, numera y completa datos) y lo saca de Pendientes si queda completo. Puedes pedir varios: se suman sin pisarse"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.9",
+  "titulo": "Casete de Discogs y buscar portada",
+  "agrega": [
+   "Información del disco: galería «Casete» con la carátula, el interior y la etiqueta que baja el agente desde Discogs (toca para ampliar)",
+   "«Buscar portada en línea» ahora sí aparece en los discos sin portada (iTunes, Deezer, Cover Art Archive)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.8",
+  "titulo": "Pedir revisión a los agentes",
+  "agrega": [
+   "Ajustes → Nubes: botón «Pedir revisión a los agentes», al lado de «Sincronizar todas», para que revisen los discos (nombres, orden, fichas) en su próxima pasada"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.7",
+  "titulo": "Lista de temas al día",
+  "agrega": [
+   "Si los agentes renumeran o reordenan los temas de un disco, la lista usa los nombres y el orden nuevos aunque antes los hubieras editado a mano"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.6",
+  "titulo": "Dudas: consultar a Claude",
+  "agrega": [
+   "«Consultar a Claude» en Dudas copia la lista con el identificador de cada duda; Claude la resuelve y el agente aplica las correcciones solo"
+  ],
+  "quita": []
+ },
+ {
+  "v": "3.5",
+  "titulo": "Preguntar a Gemini",
+  "agrega": [
+   "Información del disco → «Preguntar a Gemini (datos)»: copia la pregunta con lo que falta y abre Gemini; al volver, ofrece pegar la respuesta y guarda los datos",
+   "En cada tema, botón ✨: pregunta la letra a Gemini y al volver la guarda en la nube",
+   "Al guardar, los avisos «falta año/género/letras» se actualizan"
+  ],
+  "quita": [
+   "Botón «Herramienta Gemini (datos y letras)»"
+  ]
+ },
+ {
   "v": "3.4",
   "titulo": "Letras más legibles",
   "agrega": [

@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 
 import 'fetch_bytes.dart';
 import 'koofr_settings.dart';
@@ -15,6 +18,27 @@ class AgentFiles {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Escribe un archivo en la carpeta _agente (la carpeta del agente puede llamarse Musica o Música: prueba las variantes).
+  static Future<bool> writeBytes(String name, Uint8List bytes, {String dir = '_agente', String type = 'application/json'}) async {
+    for (final a in KoofrAccounts.list) {
+      final f = a.folder.trim();
+      for (final folder in {f, f.replaceAll('ú', 'u'), f.replaceAll('u', 'ú'), 'Musica', 'Música', ''}) {
+        try {
+          final base = Uri.parse(a.baseUrl);
+          final u = base.replace(pathSegments: [
+            ...base.pathSegments.where((s) => s.isNotEmpty),
+            ...folder.split('/').where((s) => s.isNotEmpty),
+            dir,
+            name,
+          ]);
+          final r = await http.put(u, headers: {...a.headers, 'Content-Type': type}, body: bytes).timeout(const Duration(seconds: 30));
+          if (r.statusCode >= 200 && r.statusCode < 300) return true;
+        } catch (_) {}
+      }
+    }
+    return false;
   }
 
   /// Lee un archivo de texto de la carpeta del agente (null si no existe).

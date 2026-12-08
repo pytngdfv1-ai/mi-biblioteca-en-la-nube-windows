@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'spin_model.dart';
 
-enum MenuIconKind { turntable, deck, dj, reel, equalizer, gear, covers, search, ipod }
+enum MenuIconKind { turntable, deck, dj, reel, equalizer, gear, covers, search, ipod, cd }
 
 /// Icono 3D del carrusel principal: objeto dibujado con volumen, luz y sombra, sin recuadro.
 class MenuIconCard extends StatelessWidget {
@@ -81,7 +81,28 @@ class _IconPainter extends CustomPainter {
         _search(c);
       case MenuIconKind.ipod:
         _ipod(c);
+      case MenuIconKind.cd:
+        _cd(c);
     }
+  }
+
+  /// CD plano (provisional hasta tener el diseño 3D): disco plateado con aro, agujero y reflejo.
+  void _cd(Canvas c) {
+    const ctr = Offset(50, 54);
+    c.drawCircle(
+      ctr,
+      36,
+      Paint()
+        ..shader = const SweepGradient(colors: [
+          Color(0xFFE9EBF0), Color(0xFF9FB4D6), Color(0xFFF1E3F2), Color(0xFF9CD8C8), Color(0xFFE9EBF0),
+        ]).createShader(Rect.fromCircle(center: ctr, radius: 36)),
+    );
+    c.drawCircle(ctr, 36, Paint()..style = PaintingStyle.stroke..strokeWidth = 1.2..color = const Color(0x66000000));
+    c.drawCircle(ctr, 15, Paint()..color = const Color(0x55FFFFFF));
+    c.drawCircle(ctr, 15, Paint()..style = PaintingStyle.stroke..strokeWidth = 1..color = const Color(0x55000000));
+    c.drawCircle(ctr, 6, Paint()..color = const Color(0xFF14161A));
+    c.drawArc(Rect.fromCircle(center: ctr, radius: 30), -2.6, .7, false,
+        Paint()..style = PaintingStyle.stroke..strokeWidth = 3..strokeCap = StrokeCap.round..color = const Color(0x88FFFFFF));
   }
 
   // ───────── utilidades de volumen ─────────

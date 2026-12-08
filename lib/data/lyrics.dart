@@ -122,6 +122,14 @@ class LyricsService {
       }
     } catch (_) {}
 
+    if (found == null || found.isEmpty) {
+      final t = await _letrasCom(artist, title);
+      if (t != null) {
+        found = Lyrics(t, const []);
+        reached = true;
+      }
+    }
+
     try {
       if (f != null) {
         if (found != null && !found.isEmpty) {
@@ -132,6 +140,35 @@ class LyricsService {
       }
     } catch (_) {}
     return found == null || found.isEmpty ? null : found;
+  }
+
+  static String _slug(String t) {
+    const de = 'áàäâãéèëêíìïîóòöôõúùüûñç';
+    const a = 'aaaaaeeeeiiiiooooouuuunc';
+    var o = t.toLowerCase();
+    for (var i = 0; i < de.length; i++) {
+      o = o.replaceAll(de[i], a[i]);
+    }
+    o = o.replaceAll(RegExp("[\u2019'`]"), '');
+    return o.replaceAll(RegExp(r'[^a-z0-9]+'), '-').replaceAll(RegExp(r'^-+|-+$'), '');
+  }
+
+  /// Segunda fuente: letras.com (texto plano). null si no está.
+  static Future<String?> _letrasCom(String artist, String title) async {
+    try {
+      final r = await http
+          .get(Uri.parse('https://www.letras.com/${_slug(artist)}/${_slug(title)}/'), headers: _ua)
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode != 200) return null;
+      final body = utf8.decode(r.bodyBytes);
+      final m = RegExp(r'<div[^>]+class="[^"]*(?:lyric-original|cnt-letra)[^"]*"[^>]*>(.*?)</div>', dotAll: true).firstMatch(body);
+      if (m == null) return null;
+      var t = m[1]!.replaceAll(RegExp(r'</p>\s*<p[^>]*>'), '\n\n').replaceAll(RegExp(r'<br\s*/?>'), '\n').replaceAll(RegExp(r'<[^>]+>'), '');
+      t = t.replaceAll('&amp;', '&').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&lt;', '<').replaceAll('&gt;', '>').trim();
+      return t.length > 40 ? t : null;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Lyrics? _parse(dynamic j) {

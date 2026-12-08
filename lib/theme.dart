@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'zoom_nav.dart';
+
 /// Paleta central de la app.
 class AppColors {
   static const cream = Color(0xFFF4EFE3);
@@ -47,5 +49,6 @@ ThemeData buildAppTheme() {
     ),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.panel),
     drawerTheme: const DrawerThemeData(backgroundColor: AppColors.panel),
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: ZoomTransitions()}),
   );
 }
