@@ -1,5 +1,37 @@
 [
  {
+  "v": "4.46",
+  "titulo": "Sin resolver: solo datos para Gemini",
+  "agrega": [
+   "La lista para Gemini trae solo año, sello y géneros",
+   "Letras y contraportadas aparecen aparte"
+  ],
+  "quita": [
+   "Discos con solo letras o contraportada en la lista de Gemini"
+  ]
+ },
+ {
+  "v": "4.45",
+  "titulo": "Centro de agentes: Sin resolver",
+  "agrega": [
+   "Pestaña «Sin resolver»: lo que los agentes de letras y datos no lograron",
+   "Botón para copiar la lista y abrir Gemini"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.44",
+  "titulo": "Galería: carteles laterales y caja continua",
+  "agrega": [
+   "Carteles verticales: grupo a la izquierda y disco a la derecha",
+   "Cara superior continua en CD y casete"
+  ],
+  "quita": [
+   "Títulos que tapaban cajas",
+   "Esquinas muy redondeadas del casete"
+  ]
+ },
+ {
   "v": "4.43",
   "titulo": "Barra inferior, mini reproductor y gestos",
   "agrega": [
