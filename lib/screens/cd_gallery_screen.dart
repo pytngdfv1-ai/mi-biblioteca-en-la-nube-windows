@@ -231,8 +231,8 @@ class _Crate extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, c) {
-      final ah = c.maxHeight - 100; // zona de cajas; debajo va el texto
-      final w = math.min(c.maxWidth - 40, (ah - 60) / _ratioOf(kind) * .86).clamp(160.0, 380.0) * zoom;
+      final ah = c.maxHeight - 62; // zona de cajas; debajo va una línea de texto
+      final w = math.min(c.maxWidth - 112, (ah - 60) / _ratioOf(kind) * .86).clamp(160.0, 380.0) * zoom;
       final visibles = (8 / zoom).clamp(6, 15).round();
       final frontTop = ah - w * _ratioOf(kind) - 12;
       final cx = c.maxWidth / 2;
@@ -261,17 +261,20 @@ class _Crate extends StatelessWidget {
         onLongPress: () => onLong(cur),
         child: Stack(clipBehavior: Clip.hardEdge, children: [
           Positioned(left: 0, right: 0, top: 0, height: ah, child: ClipRect(child: Stack(clipBehavior: Clip.none, children: cards))),
+          // Carteles verticales a los lados: grupo a la izquierda, disco a la derecha. No tapan ninguna caja.
+          Positioned(left: 8, top: ah * .06, width: 34, height: ah * .88, child: _Plaque(text: cur.artist, turns: 3)),
+          Positioned(right: 8, top: ah * .06, width: 34, height: ah * .88, child: _Plaque(text: cur.title, turns: 1)),
           Positioned(
             left: 16,
             right: 16,
-            bottom: 14,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(cur.title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: Color(0xFFEFE6D0))),
-              const SizedBox(height: 2),
-              Text('${cur.artist}${cur.yearLabel.isEmpty ? '' : ' · ${cur.yearLabel}'}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, color: Color(0xFFBDB39A))),
-              const SizedBox(height: 4),
-              Text('${pos.round() + 1} / ${list.length} · desliza hacia abajo para pasar · toca para reproducir · mantén para detalles · pellizca para el tamaño', style: const TextStyle(fontSize: 11, color: Color(0xFF8E8672))),
-            ]),
+            bottom: 8,
+            child: Text(
+              '${pos.round() + 1} / ${list.length}${cur.yearLabel.isEmpty ? '' : ' · ${cur.yearLabel}'}  ·  toca: reproducir  ·  mantén: detalles',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF8E8672)),
+            ),
           ),
           if (frac < 0) const SizedBox.shrink(),
         ]),
@@ -333,19 +336,13 @@ class _Case extends StatelessWidget {
         ? const [Color(0xFF7A7D80), Color(0xFF33353A)]
         : const [Color(0xFF3A3D40), Color(0xFF0E0F10)];
     return Stack(clipBehavior: Clip.none, children: [
-      // Cara superior del estuche: el grosor visto desde arriba.
+      // Cara superior del estuche: trapecio pegado al borde de la portada (perspectiva), sin separación.
       Positioned(
-        left: w * .012,
-        right: w * .012,
+        left: 0,
+        right: 0,
         top: -th,
         height: th + 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(w * .02)),
-            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: plastic),
-            border: const Border(top: BorderSide(color: Color(0x66FFFFFF), width: .8)),
-          ),
-        ),
+        child: CustomPaint(painter: _TopFace(plastic, w * .03)),
       ),
       _face(),
     ]);
@@ -363,12 +360,12 @@ class _Case extends StatelessWidget {
           height: h,
           padding: EdgeInsets.all(edge),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(w * .045),
+            borderRadius: BorderRadius.circular(w * .012),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0x66EDEEEF), Color(0x33B9BCBF), Color(0x55E2E4E5)]),
             boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 4))],
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(w * .03),
+            borderRadius: BorderRadius.circular(w * .006),
             child: Stack(fit: StackFit.expand, children: [
               FutureBuilder<List<Color>?>(
                 future: CoverColor.edges(v.coverUrl),
@@ -402,13 +399,13 @@ class _Case extends StatelessWidget {
         width: w,
         height: h,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(3),
+          borderRadius: BorderRadius.circular(1.5),
           color: lp ? null : const Color(0xFF101112),
           border: lp ? null : Border.all(color: const Color(0xFF3A3C3E)),
           boxShadow: const [BoxShadow(color: Color(0x99000000), blurRadius: 10, offset: Offset(0, 4))],
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(2),
+          borderRadius: BorderRadius.circular(1),
           child: Stack(fit: StackFit.expand, children: [
             // Lomo negro con estrías.
             Positioned(
@@ -438,6 +435,63 @@ class _Case extends StatelessWidget {
             ),
             if (dim > 0) ColoredBox(color: Colors.black.withOpacity(dim)),
           ]),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Cara superior de la caja: ancho completo abajo (junto a la portada) y un poco más angosta arriba.
+class _TopFace extends CustomPainter {
+  _TopFace(this.colors, this.inset);
+  final List<Color> colors;
+  final double inset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, size.height)
+      ..lineTo(inset, 0)
+      ..lineTo(size.width - inset, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()..shader = LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors).createShader(Offset.zero & size),
+    );
+    canvas.drawLine(Offset(inset, 0.5), Offset(size.width - inset, 0.5), Paint()..color = const Color(0x55FFFFFF)..strokeWidth = 1);
+  }
+
+  @override
+  bool shouldRepaint(_TopFace old) => old.colors != colors || old.inset != inset;
+}
+
+
+/// Cartel vertical con el texto girado (turns 3: se lee de abajo hacia arriba; 1: de arriba hacia abajo).
+class _Plaque extends StatelessWidget {
+  const _Plaque({required this.text, required this.turns});
+  final String text;
+  final int turns;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xCC15171A),
+          border: Border.all(color: const Color(0x55E8C14A)),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: RotatedBox(
+          quarterTurns: turns,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 260),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Color(0xFFEFE6D0))),
+            ),
+          ),
         ),
       ),
     );
