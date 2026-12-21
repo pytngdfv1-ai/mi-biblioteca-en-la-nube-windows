@@ -41,7 +41,7 @@ class CloudUpload {
     final n = name.toLowerCase();
     if (n.endsWith('.flac')) return 'audio/flac';
     if (n.endsWith('.mp3')) return 'audio/mpeg';
-    if (n.endsWith('.m4a') || n.endsWith('.aac')) return 'audio/mp4';
+    if (n.endsWith('.m4a') || n.endsWith('.mp4') || n.endsWith('.aac')) return 'audio/mp4';
     if (n.endsWith('.ogg') || n.endsWith('.opus')) return 'audio/ogg';
     if (n.endsWith('.wav')) return 'audio/wav';
     if (n.endsWith('.jpg') || n.endsWith('.jpeg')) return 'image/jpeg';

@@ -106,7 +106,7 @@ class _AgentScreenState extends State<AgentScreen> {
     });
     _diag = '';
     await _detectFolder();
-    final r = await Future.wait([_read('informe.md'), _read('pendientes.md'), _read('estado.json'), _read('historial.json'), _read('sin_resolver.json')]);
+    final r = await Future.wait([_read('informe.md'), _read('pendientes.md'), _read('estado.json'), _read('historial.json'), _read('sin_resolver.json'), _read('idioma.json'), _read('convertir.json')]);
     final idx = await AgentIndex.entries(refresh: true);
     if (!mounted) return;
     setState(() {
@@ -135,6 +135,16 @@ class _AgentScreenState extends State<AgentScreen> {
         ];
       } catch (_) {
         _sinResolver = [];
+      }
+      try {
+        _idioma = r[5] == null ? <String, dynamic>{} : Map<String, dynamic>.from(jsonDecode(r[5]!) as Map);
+      } catch (_) {
+        _idioma = {};
+      }
+      try {
+        _conv = r[6] == null ? <String, dynamic>{} : Map<String, dynamic>.from(jsonDecode(r[6]!) as Map);
+      } catch (_) {
+        _conv = {};
       }
       _loading = false;
       if (r.every((x) => x == null)) {
@@ -573,6 +583,11 @@ class _AgentScreenState extends State<AgentScreen> {
   bool _dry = false;
   bool _tokenLoaded = false;
   String? _runMsg;
+  String? _idiomaMsg;
+  String? _convMsg;
+  bool _convReal = false;
+  Map<String, dynamic> _conv = {};
+  Map<String, dynamic> _idioma = {};
   static const _store = FlutterSecureStorage();
 
   Future<void> _loadToken() async {
@@ -609,6 +624,152 @@ class _AgentScreenState extends State<AgentScreen> {
     } catch (_) {
       setState(() => _runMsg = 'Sin conexión.');
     }
+  }
+
+  Future<void> _runIdioma() async {
+    final t = _tokenCtl.text.trim();
+    final repo = _repoCtl.text.trim();
+    if (t.isEmpty || repo.isEmpty) {
+      setState(() => _idiomaMsg = 'Falta el token de GitHub (arriba, en «Ejecutar al instante»).');
+      return;
+    }
+    setState(() => _idiomaMsg = 'Enviando…');
+    try {
+      final r = await http.post(
+        Uri.parse('https://api.github.com/repos/$repo/actions/workflows/clasificar-idioma.yml/dispatches'),
+        headers: {'Authorization': 'Bearer $t', 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
+        body: jsonEncode({'ref': 'main', 'inputs': {'prueba': _dry ? 'true' : 'false'}}),
+      );
+      setState(() => _idiomaMsg = r.statusCode == 204
+          ? 'Clasificador en marcha. En unos minutos actualiza con ↻ para ver qué movió.'
+          : 'GitHub respondió ${r.statusCode}. Revisa el permiso del token (Actions: lectura y escritura).');
+    } catch (_) {
+      setState(() => _idiomaMsg = 'Sin conexión.');
+    }
+  }
+
+  Future<void> _runConvertir() async {
+    final t = _tokenCtl.text.trim();
+    final repo = _repoCtl.text.trim();
+    if (t.isEmpty || repo.isEmpty) {
+      setState(() => _convMsg = 'Falta el token de GitHub (arriba, en «Ejecutar al instante»).');
+      return;
+    }
+    if (_convReal) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          title: const Text('Convertir de verdad'),
+          content: const Text('Reemplaza FLAC de alta resolución y WAV por FLAC normal (16 bits). El original se pierde. ¿Tienes una copia aparte?'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
+            FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Sí, convertir 30')),
+          ],
+        ),
+      );
+      if (ok != true) return;
+    }
+    setState(() => _convMsg = 'Enviando…');
+    try {
+      final r = await http.post(
+        Uri.parse('https://api.github.com/repos/$repo/actions/workflows/convertir-audio.yml/dispatches'),
+        headers: {'Authorization': 'Bearer $t', 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'},
+        body: jsonEncode({'ref': 'main', 'inputs': {'prueba': _convReal ? 'false' : 'true', 'max': '30'}}),
+      );
+      setState(() => _convMsg = r.statusCode == 204
+          ? 'En marcha. Actualiza con ↻ en unos minutos (la prueba tarda según el tamaño de la biblioteca).'
+          : 'GitHub respondió ${r.statusCode}. Revisa el permiso del token (Actions: lectura y escritura).');
+    } catch (_) {
+      setState(() => _convMsg = 'Sin conexión.');
+    }
+  }
+
+  Widget _convertirCard() {
+    final hist = (_conv['historial'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
+    final cand = (_conv['candidatos'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
+    final gb = ((_conv['ahorro_estimado_mb'] as num?) ?? 0) / 1000;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Divider(height: 36),
+      const Text('Reducir espacio (audio pesado)', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      const Text(
+        'Convierte FLAC de alta resolución y WAV a FLAC normal (16 bits). No toca M4A, MP4, MP3 ni otros con pérdida. '
+        'Por defecto solo prueba: cuenta cuánto ahorrarías sin cambiar nada. Antes de convertir de verdad, haz una copia de tu música.',
+        style: TextStyle(color: Colors.white60, fontSize: 12),
+      ),
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Convertir de verdad (30 por vez)'),
+        value: _convReal,
+        onChanged: (v) => setState(() => _convReal = v),
+      ),
+      FilledButton.icon(
+        onPressed: _runConvertir,
+        icon: const Icon(Icons.compress),
+        label: Text(_convReal ? 'Convertir ahora' : 'Buscar candidatos (solo probar)'),
+      ),
+      if (_convMsg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_convMsg!)),
+      if (_conv.isNotEmpty) ...[
+        const SizedBox(height: 10),
+        Text('Último informe (${_conv['modo'] ?? ''}): ${_conv['n_candidatos'] ?? 0} candidatos · ahorro estimado ${gb.toStringAsFixed(1)} GB',
+            style: const TextStyle(fontWeight: FontWeight.w700)),
+        for (final c in cand.take(5))
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.audio_file_outlined, size: 20),
+            title: Text('${c['ruta']}'.split('/').last, maxLines: 1, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${c['bits']} bits · ${c['rate']} Hz · ${c['mb']} MB → ahorra ~${c['ahorro_mb']} MB', style: const TextStyle(fontSize: 11)),
+          ),
+        if (hist.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text('Convertidos hasta ahora: ${hist.length} · ${hist.fold<double>(0, (a, h) => a + (((h['antes_mb'] as num?) ?? 0) - ((h['despues_mb'] as num?) ?? 0)).toDouble()).toStringAsFixed(0)} MB ahorrados'),
+        ],
+      ],
+    ]);
+  }
+
+  Widget _idiomaCard() {
+    final mov = (_idioma['movidos'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
+    final dud = (_idioma['dudas'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Divider(height: 36),
+      const Text('Clasificar por idioma', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+      const SizedBox(height: 6),
+      const Text(
+        'Las carpetas que quedan sueltas en la raíz (por ejemplo las de Folder Sync) se mueven a Español o Inglés según los nombres del artista, '
+        'del álbum y de los temas; si hace falta, mira la letra. Lo dudoso no se mueve. Corre solo con cada corrida del agente; aquí puedes lanzarlo ya '
+        '(usa el interruptor «Solo probar» y el token de arriba).',
+        style: TextStyle(color: Colors.white60, fontSize: 12),
+      ),
+      const SizedBox(height: 8),
+      FilledButton.icon(onPressed: _runIdioma, icon: const Icon(Icons.translate), label: const Text('Clasificar idioma ahora')),
+      if (_idiomaMsg != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_idiomaMsg!)),
+      if (mov.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        const Text('Últimos movidos', style: TextStyle(fontWeight: FontWeight.w700)),
+        for (final m in mov.take(10))
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.drive_file_move_outline, size: 20),
+            title: Text('${m['de']} → ${m['a']}', maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${m['idioma'] ?? ''} · ${m['motivo'] ?? ''}', style: const TextStyle(fontSize: 11)),
+          ),
+      ],
+      if (dud.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        const Text('Sin mover (decide tú, muévelas a mano)', style: TextStyle(fontWeight: FontWeight.w700)),
+        for (final d in dud.take(20))
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.help_outline, size: 20, color: Colors.amber),
+            title: Text('${d['ruta']}', maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text('${d['motivo'] ?? ''}', style: const TextStyle(fontSize: 11)),
+          ),
+      ],
+    ]);
   }
 
   String? _ordenMsg;
@@ -666,6 +827,8 @@ class _AgentScreenState extends State<AgentScreen> {
       SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Solo probar (no escribe nada)'), value: _dry, onChanged: (v) => setState(() => _dry = v)),
       FilledButton.icon(onPressed: _run, icon: const Icon(Icons.play_arrow), label: const Text('Ejecutar ahora')),
       if (_runMsg != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_runMsg!)),
+      _idiomaCard(),
+      _convertirCard(),
     ]);
   }
 }

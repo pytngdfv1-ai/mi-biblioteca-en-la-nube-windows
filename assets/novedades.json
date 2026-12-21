@@ -1,5 +1,52 @@
 [
  {
+  "v": "4.55",
+  "titulo": "Audio MP4 y ahorro de espacio",
+  "agrega": [
+   "Reconoce y reproduce archivos .mp4 de audio, como los .m4a",
+   "Centro de agentes → Ejecutar: «Reducir espacio». Convierte FLAC de alta resolución y WAV a FLAC normal; por defecto solo prueba y muestra cuántos GB ahorrarías"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.54",
+  "titulo": "Portadas en las discografías",
+  "agrega": [
+   "Discografías: cada disco que tienes muestra su portada; los de temas sueltos, la portada del disco con el conteo (3/12)",
+   "Botón de cuadrícula: portadas de todo lo que tienes, con zoom por pellizco (cambia el tamaño) y visor con portada y contraportada",
+   "Los discos que no tienes no se muestran",
+   "Acerca de: enlaces a cada agente (pestaña Actions) con lo que hace cada uno"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.53",
+  "titulo": "Clasificar por idioma",
+  "agrega": [
+   "Centro de agentes → Ejecutar: botón «Clasificar idioma ahora» (con opción de solo probar)",
+   "Muestra lo último que movió el agente a Español/Inglés y lo que dejó sin mover"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.52",
+  "titulo": "Sincronizar letra en la app",
+  "agrega": [
+   "En la hoja de letras, botón reloj: suena el tema y tocas AHORA al empezar cada línea",
+   "Ajuste de reacción, deshacer, y guarda Letras/<tema>.lrc en la nube y en el móvil"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.51",
+  "titulo": "Letras desde tu nube",
+  "agrega": [
+   "La letra de cada tema se lee primero de Letras/<tema>.lrc o .txt de la nube y se copia al móvil (sirve sin internet)",
+   "Un .lrc subido desde LRC Studio, el ZIP o los agentes se ve sincronizado con la música"
+  ],
+  "quita": []
+ },
+ {
   "v": "4.50",
   "titulo": "Información: copiar letras y autoguardado",
   "agrega": [

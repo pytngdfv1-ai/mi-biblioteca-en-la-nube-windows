@@ -4,6 +4,11 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import '../models/vinyl.dart';
+import 'album_json.dart';
+import 'fetch_bytes.dart';
+import 'koofr_settings.dart';
+
 /// Letra de un tema: texto plano y, si existe, sincronizada (LRC).
 class Lyrics {
   const Lyrics(this.plain, this.synced);
@@ -73,6 +78,32 @@ class LyricsService {
     final l = _parse({'syncedLyrics': t, 'plainLyrics': ''}) ?? const Lyrics('', []);
     if (l.synced.isNotEmpty) return (l, t, true);
     return (Lyrics(t, const []), t, false);
+  }
+
+  /// Letra del tema [i] del disco [v]: primero la de la nube (Letras/<tema>.lrc o .txt),
+  /// que queda copiada en el móvil; si no hay (o sin conexión), la caché local o LRCLIB.
+  static Future<Lyrics?> forTrack(Vinyl v, int i, {int? seconds}) async {
+    if (i < 0 || i >= v.tracks.length) return null;
+    final title = v.tracks[i];
+    try {
+      final aj = AlbumJson.of(v);
+      if (aj != null && i < v.trackUrls.length) {
+        final file = aj.client.relSegments(v.trackUrls[i]).last;
+        final stem = file.contains('.') ? file.substring(0, file.lastIndexOf('.')) : file;
+        for (final ext in const ['lrc', 'txt']) {
+          try {
+            final url = KoofrSettings.tag(aj.client.urlOf([...aj.dir, 'Letras', '$stem.$ext']), aj.account.id);
+            final raw = utf8.decode(await fetchBytes(url).timeout(const Duration(seconds: 8)), allowMalformed: true);
+            if (raw.trim().isEmpty) continue;
+            final (l, _, _) = parseText(raw);
+            if (l.isEmpty) continue;
+            await save(v.artist, title, l);
+            return l;
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    return get(v.artist, title, album: v.single ? null : v.title, seconds: seconds);
   }
 
   /// Letra del tema, de la caché o de LRCLIB. null si no hay (o sin internet).

@@ -722,7 +722,7 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
         initialChildSize: .7,
         maxChildSize: .95,
         builder: (_, sc) => FutureBuilder<Lyrics?>(
-          future: LyricsService.get(v.artist, title, album: v.single ? null : v.title),
+          future: LyricsService.forTrack(v, v.tracks.indexOf(title)),
           builder: (_, s) {
             final l = s.data;
             return ListView(controller: sc, padding: const EdgeInsets.all(20), children: [

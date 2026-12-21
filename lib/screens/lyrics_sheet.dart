@@ -7,6 +7,7 @@ import '../data/classifier.dart';
 import '../data/lyrics.dart';
 import '../data/vinyl_store.dart';
 import '../models/vinyl.dart';
+import 'sync_lyrics_screen.dart';
 
 /// Letra del tema que suena: sincronizada (sigue la canción) o en texto plano.
 /// Se baja de LRCLIB y queda guardada para verla sin internet.
@@ -62,12 +63,7 @@ class _LyricsSheetState extends State<LyricsSheet> {
     });
     final i = _track.clamp(0, v.tracks.length - 1);
     final secs = _audio.nowPlaying.value?.id == v.id ? _audio.player.duration?.inSeconds : null;
-    final l = await LyricsService.get(
-      v.artist,
-      v.tracks[i],
-      album: v.single ? null : v.title,
-      seconds: secs,
-    );
+    final l = await LyricsService.forTrack(v, i, seconds: secs);
     if (!mounted || i != _track.clamp(0, v.tracks.length - 1)) return;
     setState(() {
       _lyrics = l;
@@ -104,6 +100,16 @@ class _LyricsSheetState extends State<LyricsSheet> {
     }
   }
 
+  Future<void> _sincronizar() async {
+    final l = _lyrics;
+    if (l == null || l.isEmpty) return;
+    final lines = l.hasSynced ? l.synced.map((e) => e.text).toList() : l.plain.split('\n');
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => SyncLyricsScreen(vinyl: v, track: _track.clamp(0, v.tracks.length - 1), lines: lines),
+    ));
+    if (ok == true) _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final title = v.tracks.isEmpty ? v.title : v.tracks[_track.clamp(0, v.tracks.length - 1)];
@@ -117,7 +123,15 @@ class _LyricsSheetState extends State<LyricsSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            Row(children: [
+              Expanded(child: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900))),
+              if (_lyrics != null && !_lyrics!.isEmpty)
+                IconButton(
+                  tooltip: 'Sincronizar letra con la música',
+                  icon: const Icon(Icons.timer_outlined),
+                  onPressed: _sincronizar,
+                ),
+            ]),
             Text(v.artist, style: const TextStyle(color: Colors.white60)),
             const Divider(height: 20),
             Expanded(child: _body()),

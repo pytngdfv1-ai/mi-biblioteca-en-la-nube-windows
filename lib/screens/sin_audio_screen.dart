@@ -17,7 +17,7 @@ class SinAudioScreen extends StatefulWidget {
 }
 
 class _SinAudioScreenState extends State<SinAudioScreen> {
-  static const _audio = ['.flac', '.mp3', '.m4a', '.ogg', '.opus', '.wav', '.aac'];
+  static const _audio = ['.flac', '.mp3', '.m4a', '.mp4', '.ogg', '.opus', '.wav', '.aac'];
   late final KoofrClient _c = KoofrClient(widget.acc);
   List<String> _items = [];
   bool _loading = true;
