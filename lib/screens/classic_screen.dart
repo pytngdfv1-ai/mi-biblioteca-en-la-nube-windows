@@ -15,6 +15,7 @@ import '../models/vinyl.dart';
 import '../widgets/app_shell.dart';
 import '../widgets/cover_art.dart';
 import '../data/vinyl_store.dart';
+import 'classic_viz.dart';
 import 'info_screen.dart';
 import 'play_error.dart';
 import 'stage_screen.dart' show DetailSheet;
@@ -44,7 +45,11 @@ class _ClassicScreenState extends State<ClassicScreen> {
   static const _labels = ['60', '170', '310', '600', '1K', '3K', '6K', '12K', '14K', '16K'];
   final _ps = PlayerService.instance;
   Timer? _timer;
-  int _view = 0; // 0 lista · 1 portada · 2 ecualizador grande
+  int _view = 0; // 0 lista · 1 portada · 2 ecualizador grande · 3 analizador · 4 visualizador sobre portada
+  VizStyle _vs = VizStyle.reveal;
+  int _vcolor = 0;
+  bool _vghost = false;
+  int _vn = 44;
   bool get _showCover => _view == 1;
   bool _shuffle = false;
   bool _repeat = false;
@@ -64,6 +69,7 @@ class _ClassicScreenState extends State<ClassicScreen> {
     AppShell.hide();
     _volume = _ps.player.volume;
     _loadEq();
+    _loadViz();
     _timer = Timer.periodic(const Duration(milliseconds: 150), (_) {
       if (mounted) setState(() {});
     });
@@ -83,6 +89,120 @@ class _ClassicScreenState extends State<ClassicScreen> {
     } catch (_) {
       if (mounted) showPlayError(context, v);
     }
+  }
+
+  Future<void> _loadViz() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      final si = p.getInt('cviz_style') ?? 0;
+      _vs = VizStyle.values[si.clamp(0, VizStyle.values.length - 1)];
+      _vcolor = (p.getInt('cviz_color') ?? 0).clamp(0, vizColors.length - 1);
+      _vghost = p.getBool('cviz_ghost') ?? false;
+      _vn = p.getInt('cviz_n') ?? 44;
+      if (mounted) setState(() {});
+    } catch (_) {}
+  }
+
+  Future<void> _saveViz() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setInt('cviz_style', _vs.index);
+      await p.setInt('cviz_color', _vcolor);
+      await p.setBool('cviz_ghost', _vghost);
+      await p.setInt('cviz_n', _vn);
+    } catch (_) {}
+  }
+
+  void _vizOptions() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF15171A),
+      builder: (_) => StatefulBuilder(
+        builder: (ctx, set) => SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              const Text('Visualizador sobre la portada', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              for (final st in VizStyle.values)
+                RadioListTile<VizStyle>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: st,
+                  groupValue: _vs,
+                  title: Text(vizNames[st]!, style: const TextStyle(fontSize: 13)),
+                  onChanged: (x) {
+                    set(() => _vs = x!);
+                    setState(() => _view = 4);
+                    _saveViz();
+                  },
+                ),
+              if (_vs == VizStyle.glassColor) ...[
+                const SizedBox(height: 4),
+                Wrap(spacing: 8, children: [
+                  for (var i = 0; i < vizColors.length; i++)
+                    GestureDetector(
+                      onTap: () {
+                        set(() => _vcolor = i);
+                        setState(() {});
+                        _saveViz();
+                      },
+                      child: Container(width: 30, height: 30, decoration: BoxDecoration(color: vizColors[i], shape: BoxShape.circle, border: Border.all(color: i == _vcolor ? Colors.white : Colors.white24, width: i == _vcolor ? 3 : 1))),
+                    ),
+                ]),
+              ],
+              if (_vs == VizStyle.reveal)
+                SwitchListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Fondo tenue de la portada', style: TextStyle(fontSize: 13)),
+                  value: _vghost,
+                  onChanged: (x) {
+                    set(() => _vghost = x);
+                    setState(() {});
+                    _saveViz();
+                  },
+                ),
+              if (_vs == VizStyle.ascii) ...[
+                const SizedBox(height: 6),
+                const Text('Tamaño del arte de texto (si se traba, baja la calidad)', style: TextStyle(color: Colors.white60, fontSize: 12)),
+                Wrap(spacing: 8, children: [
+                  for (final o in const [(32, 'Liviano'), (44, 'Normal'), (64, 'Detallado')])
+                    ChoiceChip(
+                      label: Text(o.$2),
+                      selected: _vn == o.$1,
+                      onSelected: (_) {
+                        set(() => _vn = o.$1);
+                        setState(() {});
+                        _saveViz();
+                      },
+                    ),
+                ]),
+              ],
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  icon: const Icon(Icons.fullscreen),
+                  label: const Text('Pantalla completa'),
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    _vizFull();
+                  },
+                ),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _vizFull() {
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => ClassicVizFull(coverUrl: v.coverUrl, style: _vs, color: vizColors[_vcolor], ghost: _vghost, n: _vn, playing: _playing),
+    ));
   }
 
   Future<void> _loadEq() async {
@@ -146,6 +266,12 @@ class _ClassicScreenState extends State<ClassicScreen> {
   void _menuAction(String a) {
     final st = widget.store;
     switch (a) {
+      case 'viz':
+        setState(() => _view = _view == 4 ? 0 : 4);
+      case 'vizopt':
+        _vizOptions();
+      case 'spec':
+        setState(() => _view = _view == 3 ? 0 : 3);
       case 'eq':
         setState(() => _view = _view == 2 ? 0 : 2);
       case 'cover':
@@ -239,7 +365,10 @@ class _ClassicScreenState extends State<ClassicScreen> {
             icon: const Icon(Icons.menu),
             onSelected: _menuAction,
             itemBuilder: (_) => [
-              PopupMenuItem(value: 'eq', child: Text(_view == 2 ? 'Ver la lista de temas' : 'Ecualizador gráfico grande')),
+              PopupMenuItem(value: 'viz', child: Text(_view == 4 ? 'Ver la lista de temas' : 'Visualizador sobre la portada')),
+              const PopupMenuItem(value: 'vizopt', child: Text('Opciones del visualizador…')),
+              PopupMenuItem(value: 'spec', child: Text(_view == 3 ? 'Ver la lista de temas' : 'Analizador de espectro grande')),
+              PopupMenuItem(value: 'eq', child: Text(_view == 2 ? 'Ver la lista de temas' : 'Ecualizador (perillas) grande')),
               PopupMenuItem(value: 'cover', child: Text(_view == 1 ? 'Ver la lista de temas' : 'Ver la portada')),
               if (widget.store != null) const PopupMenuItem(value: 'info', child: Text('Información completa y letras')),
               if (widget.store != null) const PopupMenuItem(value: 'edit', child: Text('Editar disco y herramientas')),
@@ -261,7 +390,7 @@ class _ClassicScreenState extends State<ClassicScreen> {
                     height: 62,
                     child: Stack(children: [
                       Positioned(left: 6, top: 2, child: Text(_fmt(_drag != null ? Duration(milliseconds: (dur.inMilliseconds * _drag!).round()) : pos), style: const TextStyle(color: _acc, fontFamily: 'monospace', fontWeight: FontWeight.w800, fontSize: 24))),
-                      Positioned(left: 6, right: 6, bottom: 4, height: 18, child: ValueListenableBuilder<double>(valueListenable: Levels.level, builder: (_, lv, __) => CustomPaint(painter: _Spectrum(_playing ? (Levels.live ? lv : .55) : 0, DateTime.now().millisecondsSinceEpoch / 1000))))
+                      Positioned(left: 6, right: 6, bottom: 4, height: 18, child: ValueListenableBuilder<List<double>>(valueListenable: Levels.bands, builder: (_, bd, __) => CustomPaint(painter: _Spectrum(_playing ? (Levels.live ? Levels.level.value : .55) : 0, DateTime.now().millisecondsSinceEpoch / 1000, (_playing && Levels.liveFft) ? bd : const []))))
                     ]),
                   ),
                   const SizedBox(width: 8),
@@ -363,9 +492,13 @@ class _ClassicScreenState extends State<ClassicScreen> {
             const SizedBox(height: 8),
             Expanded(
               child: _Win(
-                title: _view == 1 ? 'PORTADA' : (_view == 2 ? 'ECUALIZADOR GRÁFICO' : 'LISTA · ${v.title.toUpperCase()}'),
+                title: _view == 1 ? 'PORTADA' : (_view == 2 ? 'ECUALIZADOR' : _view == 3 ? 'ANALIZADOR DE ESPECTRO' : _view == 4 ? 'VISUALIZADOR' : 'LISTA · ${v.title.toUpperCase()}'),
                 expand: true,
-                child: _view == 2
+                child: _view == 4
+                    ? ClassicViz(coverUrl: v.coverUrl, style: _vs, color: vizColors[_vcolor], ghost: _vghost, n: _vn, playing: _playing)
+                    : _view == 3
+                    ? _BigSpectrum(playing: _playing)
+                    : _view == 2
                     ? _bigEq()
                     : _showCover
                     ? Center(child: AspectRatio(aspectRatio: 1, child: DecoratedBox(decoration: const BoxDecoration(boxShadow: [BoxShadow(color: Colors.black87, blurRadius: 14, offset: Offset(0, 6))]), child: CoverArt(vinyl: v, radius: 2))))
@@ -605,14 +738,15 @@ class _FaderPainter extends CustomPainter {
 }
 
 class _Spectrum extends CustomPainter {
-  _Spectrum(this.level, this.t);
+  _Spectrum(this.level, this.t, this.bands);
   final double level, t;
+  final List<double> bands;
   @override
   void paint(Canvas c, Size s) {
     const n = 18;
     final w = s.width / n;
     for (var i = 0; i < n; i++) {
-      final k = level <= 0 ? .06 : (.18 + .82 * (math.sin(t * 5 + i * .9).abs() * .6 + math.sin(t * 3.1 + i * .37).abs() * .4)) * (.35 + .65 * level);
+      final k = bands.isNotEmpty ? (bands[(i * bands.length ~/ n).clamp(0, bands.length - 1)] * 1.05).clamp(.04, 1.0) : level <= 0 ? .06 : (.18 + .82 * (math.sin(t * 5 + i * .9).abs() * .6 + math.sin(t * 3.1 + i * .37).abs() * .4)) * (.35 + .65 * level);
       final h = (s.height * k.clamp(0.05, 1.0));
       final steps = (h / 3).floor();
       for (var j = 0; j < steps; j++) {
@@ -645,4 +779,77 @@ class _Curve extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _Curve o) => true;
+}
+
+
+/// Analizador de espectro grande: 32 barras reales (FFT del Visualizer) con picos que caen despacio.
+class _BigSpectrum extends StatefulWidget {
+  const _BigSpectrum({required this.playing});
+  final bool playing;
+  @override
+  State<_BigSpectrum> createState() => _BigSpectrumState();
+}
+
+class _BigSpectrumState extends State<_BigSpectrum> {
+  List<double> _peaks = List<double>.filled(32, 0);
+  Timer? _t;
+
+  @override
+  void initState() {
+    super.initState();
+    _t = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _t?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final real = widget.playing && Levels.liveFft;
+    final t = DateTime.now().millisecondsSinceEpoch / 1000;
+    final lv = widget.playing ? (Levels.live ? Levels.level.value : .55) : 0.0;
+    final bd = real
+        ? Levels.bands.value
+        : [for (var i = 0; i < 32; i++) lv <= 0 ? 0.03 : (.15 + .85 * (math.sin(t * 5 + i * .9).abs() * .6 + math.sin(t * 3.1 + i * .37).abs() * .4)) * (.3 + .7 * lv)];
+    if (_peaks.length != bd.length) _peaks = List<double>.filled(bd.length, 0);
+    for (var i = 0; i < bd.length; i++) {
+      _peaks[i] = bd[i] > _peaks[i] ? bd[i] : math.max(bd[i], _peaks[i] - .02);
+    }
+    return _Lcd(
+      child: Stack(children: [
+        Positioned.fill(child: CustomPaint(painter: _BigSpecPainter(List<double>.of(bd), List<double>.of(_peaks)))),
+        if (!real) const Positioned(right: 8, top: 4, child: Text('animación', style: TextStyle(color: Colors.white24, fontSize: 9))),
+      ]),
+    );
+  }
+}
+
+class _BigSpecPainter extends CustomPainter {
+  _BigSpecPainter(this.v, this.p);
+  final List<double> v, p;
+  @override
+  void paint(Canvas c, Size s) {
+    final n = v.length;
+    if (n == 0) return;
+    final w = s.width / n;
+    const seg = 7.0;
+    final rows = (s.height / seg).floor();
+    for (var i = 0; i < n; i++) {
+      final lit = (v[i].clamp(0.0, 1.0) * rows).round();
+      for (var j = 0; j < lit; j++) {
+        final f = j / rows;
+        c.drawRect(Rect.fromLTWH(i * w + 1.5, s.height - (j + 1) * seg, w - 3, seg - 2), Paint()..color = f > .82 ? const Color(0xFFFF4D4D) : (f > .55 ? const Color(0xFFFFD24D) : _acc));
+      }
+      final pj = (p[i].clamp(0.0, 1.0) * rows).round();
+      if (pj > 0) c.drawRect(Rect.fromLTWH(i * w + 1.5, s.height - pj * seg, w - 3, 2.5), Paint()..color = Colors.white70);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _BigSpecPainter o) => true;
 }

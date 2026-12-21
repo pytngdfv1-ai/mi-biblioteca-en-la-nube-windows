@@ -1,5 +1,23 @@
 [
  {
+  "v": "4.60",
+  "titulo": "Visualizador sobre la portada",
+  "agrega": [
+   "Reproductor clásico, menú ≡ → «Visualizador sobre la portada»: portada descubierta por el espectro, barras transparentes (colores clásicos, un color a elección o los de la portada), portada con barras en negativo y arte de texto",
+   "Arte de texto: reacciona al dedo con ondas como una gota de agua y al ritmo de los graves; tamaño Liviano/Normal/Detallado y pantalla completa (si se traba, baja la calidad)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.59",
+  "titulo": "Analizador de espectro real",
+  "agrega": [
+   "Reproductor clásico: el analizador de barras junto al tiempo ahora usa el espectro real del audio (graves a agudos)",
+   "Menú ≡ → «Analizador de espectro grande»: 32 barras con picos, del tamaño de la lista"
+  ],
+  "quita": []
+ },
+ {
   "v": "4.58",
   "titulo": "Reproductor clásico: menú de herramientas",
   "agrega": [
