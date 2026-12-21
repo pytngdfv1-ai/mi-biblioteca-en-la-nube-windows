@@ -69,6 +69,11 @@ class _Own {
     return {..._tracks.keys, ..._albums.keys}.where((x) => x.isNotEmpty && k.isNotEmpty && (x == k || (k.length >= 4 && x.length >= 4 && (x.contains(k) || k.contains(x)))));
   }
 
+  bool _enAgente(Map<String, dynamic> al, String t) {
+    final k = _key(t);
+    return ((al['temas_tengo'] as List?) ?? const []).any((e) => _key('$e') == k);
+  }
+
   bool hasTrack(String artist, String tema) {
     final k = _key(tema);
     if (k.isEmpty) return false;
@@ -78,6 +83,10 @@ class _Own {
     }
     return false;
   }
+
+  /// Álbum completo en tu biblioteca. Si el agente lo marcó `parcial` (solo algunos temas sueltos
+  /// dentro de su carpeta), no cuenta como completo: se mira tema por tema.
+  bool hasAlbumFull(String artist, Map<String, dynamic> al) => al['parcial'] != true && hasAlbum(artist, '${al['titulo']}');
 
   bool hasAlbum(String artist, String titulo) {
     final k = AgentIndex.fold(titulo);
@@ -91,11 +100,12 @@ class _Own {
   /// (temas que tienes, temas totales, estado: 0 nada · 1 parcial · 2 completo).
   (int, int, int) status(String artist, Map<String, dynamic> al) {
     final temas = ((al['temas'] as List?) ?? const []).map((e) => '$e').toList();
-    final albumEnBiblioteca = hasAlbum(artist, '${al['titulo']}');
+    final albumEnBiblioteca = hasAlbumFull(artist, al);
+    final tt = ((al['temas_tengo'] as List?) ?? const []).map((e) => _key('$e')).toSet();
     if (temas.isEmpty) return (albumEnBiblioteca ? 1 : 0, 1, albumEnBiblioteca ? 2 : 0);
     var n = 0;
     for (final t in temas) {
-      if (albumEnBiblioteca || hasTrack(artist, t)) n++;
+      if (albumEnBiblioteca || hasTrack(artist, t) || tt.contains(_key(t))) n++;
     }
     return (n, temas.length, n == 0 ? 0 : (n == temas.length ? 2 : 1));
   }
@@ -107,7 +117,7 @@ class _DiscografiasScreenState extends State<DiscografiasScreen> {
 
   static const _importador = 'https://www.tunemymusic.com/es/transfer';
 
-  bool _tiene(String artista, Map<String, dynamic> al, String t) => _own.hasTrack(artista, t) || _own.hasAlbum(artista, '${al['titulo']}');
+  bool _tiene(String artista, Map<String, dynamic> al, String t) => _own.hasTrack(artista, t) || _own.hasAlbumFull(artista, al) || _own._enAgente(al, t);
 
   void _toggle(String key, bool on) => setState(() => on ? _sel.add(key) : _sel.remove(key));
 
@@ -403,11 +413,11 @@ class _ArtistTile extends StatelessWidget {
 
   List<String> _faltan(String artista, Map<String, dynamic> al) => [
         for (final t in ((al['temas'] as List?) ?? const []))
-          if (!(own.hasTrack(artista, '$t') || own.hasAlbum(artista, '${al['titulo']}'))) '$t',
+          if (!(own.hasTrack(artista, '$t') || own.hasAlbumFull(artista, al) || own._enAgente(al, '$t'))) '$t',
       ];
 
   Widget _tema(String artista, Map<String, dynamic> al, int i, String t) {
-    final tiene = own.hasTrack(artista, t) || own.hasAlbum(artista, '${al['titulo']}');
+    final tiene = own.hasTrack(artista, t) || own.hasAlbumFull(artista, al) || own._enAgente(al, t);
     final key = '$artista – $t';
     return ListTile(
       dense: true,

@@ -54,6 +54,7 @@ flutter:
     - assets/models3d/vinilos/
     - assets/models3d/k7/
     - assets/models3d/walkman/
+    - assets/models3d/notebook/
     - assets/models3d/walkman_front.webp
     - assets/models3d/cassette_tape/
   shaders:

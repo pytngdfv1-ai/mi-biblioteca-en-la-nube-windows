@@ -1,5 +1,32 @@
 [
  {
+  "v": "4.58",
+  "titulo": "Reproductor clásico: menú de herramientas",
+  "agrega": [
+   "Menú ≡ en el reproductor clásico: ecualizador gráfico grande (ocupa el lugar de la lista), portada, información completa y letras, y editar disco y herramientas (como los otros reproductores)",
+   "El agente de datos usa IA gratuita (GitHub Models) para decidir dudas entre fuentes; si no está seguro, queda en Dudas"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.57",
+  "titulo": "Reproductor clásico",
+  "agrega": [
+   "Nuevo reproductor «Reproductor clásico» (icono de notebook 3D en Reproductores): tres ventanas de metal con reproductor, ecualizador de 10 bandas y lista de temas; botón para ver la portada",
+   "Las 10 perillas del ecualizador se reparten entre las bandas reales de tu teléfono",
+   "Discografías: los álbumes con solo algunos temas sueltos se ven como parciales"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.56",
+  "titulo": "Discografías: discos incompletos",
+  "agrega": [
+   "Si solo tienes algunos temas sueltos de un disco, aparece como parcial y marca solo esos temas (datos del agente de discografías)"
+  ],
+  "quita": []
+ },
+ {
   "v": "4.55",
   "titulo": "Audio MP4 y ahorro de espacio",
   "agrega": [
