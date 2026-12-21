@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import '../platform/haptic.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,7 +33,9 @@ class WalkmanScreen extends StatefulWidget {
 class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProviderStateMixin {
   static const _kBattery = 'walkman_battery_v1';
   final _ps = PlayerService.instance;
-  late final AnimationController _spin = AnimationController(vsync: this, duration: const Duration(seconds: 3));
+  late final Ticker _ticker = createTicker(_onTick);
+  Duration _last = Duration.zero;
+  double _angL = 0, _angR = 0, _prog = 0;
   Timer? _timer;
   Timer? _seek;
   double _battery = 1;
@@ -53,15 +56,30 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
       if (_playing || _seeking) {
-        if (!_spin.isAnimating) _spin.repeat();
+        if (!_ticker.isActive) {
+          _last = Duration.zero;
+          _ticker.start();
+        }
         // Las pilas se gastan escuchando: ~1 % cada 2 minutos.
         if (_playing && ++_tick % 480 == 0) _drain(.01);
-      } else if (_spin.isAnimating) {
-        _spin.stop();
+      } else if (_ticker.isActive) {
+        _ticker.stop();
       }
       setState(() {});
     });
     _start();
+  }
+
+  /// Gira los carretes: el rollo grande gira más lento y el chico más rápido (como en un cassette real).
+  void _onTick(Duration t) {
+    final dt = (t - _last).inMicroseconds / 1e6;
+    _last = t;
+    if (dt <= 0 || dt > .2) return;
+    final k = _seeking ? 6.0 : 1.0;
+    final rs = 1 - .55 * _prog, rr = .45 + .55 * _prog;
+    _angL += 5.0 * k * dt / rs.clamp(.3, 1.0);
+    _angR += 5.0 * k * dt / rr.clamp(.3, 1.0);
+    if (mounted) setState(() {});
   }
 
   Future<void> _start() async {
@@ -112,7 +130,7 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
   void dispose() {
     _timer?.cancel();
     _seek?.cancel();
-    _spin.dispose();
+    _ticker.dispose();
     AppShell.show();
     super.dispose();
   }
@@ -152,6 +170,7 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
     final dur = _ps.player.duration ?? Duration.zero;
     final prog = dur.inMilliseconds > 0 ? (pos.inMilliseconds / dur.inMilliseconds).clamp(0.0, 1.0) : 0.0;
     final low = _battery < .15;
+    _prog = prog;
     return Scaffold(
       backgroundColor: const Color(0xFF101014),
       appBar: AppBar(backgroundColor: Colors.transparent, title: Text(v.title, maxLines: 1, overflow: TextOverflow.ellipsis)),
@@ -160,9 +179,10 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
           child: Center(
             child: LayoutBuilder(builder: (context, c) {
               const ar = 720 / 980;
-              final w = math.min(c.maxWidth - 60, (c.maxHeight - 10) * ar);
+              // El Walkman se ve acostado (girado 90°) dentro de la pantalla vertical: más pequeño.
+              final w = math.min((c.maxWidth - 32) * ar, c.maxHeight - 10);
               final h = w / ar;
-              return SizedBox(
+              return RotatedBox(quarterTurns: 1, child: SizedBox(
                 width: w,
                 height: h,
                 child: Stack(children: [
@@ -177,17 +197,14 @@ class _WalkmanScreenState extends State<WalkmanScreen> with SingleTickerProvider
                       borderRadius: BorderRadius.circular(w * .01),
                       child: Container(
                         color: const Color(0xFF1B1B1E),
-                        child: AnimatedBuilder(
-                          animation: _spin,
-                          builder: (_, __) => CustomPaint(
-                            painter: _WindowPainter(_spin.value * 2 * math.pi * (_seeking ? 3 : 1), prog, '${idx + 1}/${v.tracks.length}', '${v.title} – ${v.artist}', _cover, v.hue),
-                          ),
+                        child: CustomPaint(
+                          painter: _WindowPainter(_angL, _angR, prog, '${idx + 1}/${v.tracks.length}', '${v.title} – ${v.artist}', _cover, v.hue),
                         ),
                       ),
                     ),
                   ),
                 ]),
-              );
+              ));
             }),
           ),
         ),
@@ -260,8 +277,8 @@ class _Key extends StatelessWidget {
 }
 
 class _WindowPainter extends CustomPainter {
-  _WindowPainter(this.angle, this.prog, this.counter, this.label, this.cover, this.hue);
-  final double angle, prog, hue;
+  _WindowPainter(this.angle, this.angle2, this.prog, this.counter, this.label, this.cover, this.hue);
+  final double angle, angle2, prog, hue;
   final String counter, label;
   final ui.Image? cover;
 
@@ -320,7 +337,7 @@ class _WindowPainter extends CustomPainter {
       c.drawCircle(p, r * .86, Paint()..style = PaintingStyle.stroke..strokeWidth = r * .06..color = const Color(0xFF35353B));
       // tres dientes en Y
       for (var i = 0; i < 3; i++) {
-        final a = angle + i * 2 * math.pi / 3 - math.pi / 2;
+        final a = (top ? angle : angle2) + i * 2 * math.pi / 3 - math.pi / 2;
         c.drawLine(p, p + Offset(math.cos(a), math.sin(a)) * r * .62, Paint()..color = const Color(0xFFEDEDEF)..strokeWidth = math.max(1.5, r * .16)..strokeCap = StrokeCap.round);
       }
       c.drawCircle(p, r * .14, Paint()..color = const Color(0xFF0A0A0C));
@@ -349,5 +366,5 @@ class _WindowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WindowPainter o) => o.angle != angle || o.prog != prog || o.counter != counter || o.label != label || o.cover != cover || o.hue != hue;
+  bool shouldRepaint(covariant _WindowPainter o) => o.angle != angle || o.angle2 != angle2 || o.prog != prog || o.counter != counter || o.label != label || o.cover != cover || o.hue != hue;
 }

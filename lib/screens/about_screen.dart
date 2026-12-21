@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../data/manual_content.dart';
 import '../theme.dart';
@@ -50,6 +51,46 @@ class _AboutScreenState extends State<AboutScreen> {
     }
   }
 
+  static const _ag = 'https://github.com/pytngdfv1-ai/mi-biblioteca-agentes/actions/workflows/';
+  static const _agentes3d = 'https://github.com/pytngdfv1-ai/mi-biblioteca-3d/actions/workflows/objetos3d.yml';
+
+  /// (nombre, qué hace, enlace a su pestaña Actions). Abre GitHub: ahí «Run workflow» lanza la corrida.
+  static const _lista = <(String, String, String)>[
+    ('Agente de la nube', 'El principal: revisa la biblioteca, baja portadas y contraportadas, letras, año, sello y género, ordena carpetas y clasifica idioma. Corre solo unas 3 veces al día.', '${_ag}agent.yml'),
+    ('Cadena de agentes (lotes)', 'Procesa la biblioteca en tandas de a poco, cada 30 minutos, cuando hay trabajo pendiente.', '${_ag}lote.yml'),
+    ('Agente de letras', 'Busca las letras que faltan en varias fuentes y deja en «Sin resolver» las que no encuentra.', '${_ag}reparar-letras.yml'),
+    ('Agente de datos', 'Completa año, sello, géneros y país; usa también los datos manuales (datos_manuales_web.json).', '${_ag}reparar-datos.yml'),
+    ('Verificador de pendientes', 'Recalcula cada 30 minutos qué le falta de verdad a cada disco y actualiza la lista de pendientes.', '${_ag}verificador.yml'),
+    ('Clasificar idioma', 'Mueve las carpetas sueltas de la raíz (por ejemplo las de Folder Sync) a Español o Inglés. Tiene opción «solo probar».', '${_ag}clasificar-idioma.yml'),
+    ('Convertir audio pesado', 'Reduce espacio: pasa FLAC de alta resolución y WAV a FLAC normal (16 bits). Por defecto solo prueba y calcula el ahorro.', '${_ag}convertir-audio.yml'),
+    ('Inspeccionar nube (solo lectura)', 'Diagnóstico: mira cómo está organizada tu nube sin tocar nada.', '${_ag}inspeccionar.yml'),
+    ('Probar fuentes', 'Prueba que las fuentes de datos (MusicBrainz, iTunes, Deezer…) respondan.', '${_ag}probar.yml'),
+    ('Prueba de contraportadas', 'Prueba la búsqueda de contraportadas sin escribir nada.', '${_ag}prueba-traseras.yml'),
+    ('Objetos 3D y discografías (otro repositorio)', 'Genera los objetos 3D (discos, casetes) y arma la discografía de cada artista (discografia.json).', _agentes3d),
+  ];
+
+  Widget _agentes() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text('Agentes en la nube', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+      const SizedBox(height: 4),
+      const Text(
+        'Cada enlace abre la pestaña Actions de ese agente en GitHub. Para lanzarlo ahora: «Run workflow» (necesitas haber iniciado sesión en GitHub).',
+        style: TextStyle(color: _muted, fontSize: 12),
+      ),
+      const SizedBox(height: 8),
+      for (final (nombre, que, url) in _lista)
+        ListTile(
+          dense: true,
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.smart_toy_outlined, size: 20),
+          title: Text(nombre, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          subtitle: Text(que, style: const TextStyle(fontSize: 11, color: _muted)),
+          trailing: const Icon(Icons.open_in_new, size: 16),
+          onTap: () => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication),
+        ),
+    ]);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,6 +134,8 @@ class _AboutScreenState extends State<AboutScreen> {
                   ),
                   const SizedBox(height: 18),
                   for (final s in manualSections) _section(s),
+                  const SizedBox(height: 16),
+                  _agentes(),
                   const SizedBox(height: 16),
                   const Center(
                     child: Column(

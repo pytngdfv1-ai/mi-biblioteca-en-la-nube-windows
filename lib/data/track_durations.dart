@@ -48,6 +48,13 @@ class TrackDurations {
     } catch (_) {}
   }
 
+  /// Duración aprendida de un tema (ms) o null si aún no se conoce.
+  static int? ms(String id, int index, int count) {
+    final l = _d[id];
+    if (l == null || l.length != count || index < 0 || index >= count || l[index] <= 0) return null;
+    return l[index];
+  }
+
   /// Límites acumulados (0..1, desde el borde exterior) de cada tema: n+1 valores.
   static List<double> bounds(String id, int n) {
     n = n.clamp(1, 31);

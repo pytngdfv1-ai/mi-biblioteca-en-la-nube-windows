@@ -7,6 +7,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../data/agent_index.dart';
 import '../data/vinyl_store.dart';
+import '../models/vinyl.dart';
+import 'discografia_portadas.dart';
 
 /// Discografías: lista desplegable por artista con todos sus álbumes y sus temas.
 /// Los datos los deja el agente 3D en _agente3d/discografias.json; lo que tienes se calcula
@@ -36,12 +38,24 @@ class _Own {
       }
       if (!v.single && !v.cassette) {
         (_albums.putIfAbsent(a, () => <String>{})).add(AgentIndex.fold(v.title));
+        _byKey.putIfAbsent('$a|${AgentIndex.fold(v.title)}', () => v);
       }
     }
   }
 
   final Map<String, Set<String>> _tracks = {};
   final Map<String, Set<String>> _albums = {};
+  final Map<String, Vinyl> _byKey = {};
+
+  /// El álbum de tu biblioteca que corresponde a ese disco de la discografía (null si no está).
+  Vinyl? vinylOf(String artist, String titulo) {
+    final t = AgentIndex.fold(titulo);
+    for (final a in _artistKeys(artist)) {
+      final v = _byKey['$a|$t'];
+      if (v != null) return v;
+    }
+    return null;
+  }
 
   /// Quita el número de pista y extensión del nombre ("01 - Tema.mp3" → "tema").
   static String _key(String s) {
@@ -55,6 +69,11 @@ class _Own {
     return {..._tracks.keys, ..._albums.keys}.where((x) => x.isNotEmpty && k.isNotEmpty && (x == k || (k.length >= 4 && x.length >= 4 && (x.contains(k) || k.contains(x)))));
   }
 
+  bool _enAgente(Map<String, dynamic> al, String t) {
+    final k = _key(t);
+    return ((al['temas_tengo'] as List?) ?? const []).any((e) => _key('$e') == k);
+  }
+
   bool hasTrack(String artist, String tema) {
     final k = _key(tema);
     if (k.isEmpty) return false;
@@ -64,6 +83,10 @@ class _Own {
     }
     return false;
   }
+
+  /// Álbum completo en tu biblioteca. Si el agente lo marcó `parcial` (solo algunos temas sueltos
+  /// dentro de su carpeta), no cuenta como completo: se mira tema por tema.
+  bool hasAlbumFull(String artist, Map<String, dynamic> al) => al['parcial'] != true && hasAlbum(artist, '${al['titulo']}');
 
   bool hasAlbum(String artist, String titulo) {
     final k = AgentIndex.fold(titulo);
@@ -77,11 +100,12 @@ class _Own {
   /// (temas que tienes, temas totales, estado: 0 nada · 1 parcial · 2 completo).
   (int, int, int) status(String artist, Map<String, dynamic> al) {
     final temas = ((al['temas'] as List?) ?? const []).map((e) => '$e').toList();
-    final albumEnBiblioteca = hasAlbum(artist, '${al['titulo']}');
+    final albumEnBiblioteca = hasAlbumFull(artist, al);
+    final tt = ((al['temas_tengo'] as List?) ?? const []).map((e) => _key('$e')).toSet();
     if (temas.isEmpty) return (albumEnBiblioteca ? 1 : 0, 1, albumEnBiblioteca ? 2 : 0);
     var n = 0;
     for (final t in temas) {
-      if (albumEnBiblioteca || hasTrack(artist, t)) n++;
+      if (albumEnBiblioteca || hasTrack(artist, t) || tt.contains(_key(t))) n++;
     }
     return (n, temas.length, n == 0 ? 0 : (n == temas.length ? 2 : 1));
   }
@@ -93,7 +117,7 @@ class _DiscografiasScreenState extends State<DiscografiasScreen> {
 
   static const _importador = 'https://www.tunemymusic.com/es/transfer';
 
-  bool _tiene(String artista, Map<String, dynamic> al, String t) => _own.hasTrack(artista, t) || _own.hasAlbum(artista, '${al['titulo']}');
+  bool _tiene(String artista, Map<String, dynamic> al, String t) => _own.hasTrack(artista, t) || _own.hasAlbumFull(artista, al) || _own._enAgente(al, t);
 
   void _toggle(String key, bool on) => setState(() => on ? _sel.add(key) : _sel.remove(key));
 
@@ -118,6 +142,28 @@ class _DiscografiasScreenState extends State<DiscografiasScreen> {
   void _aviso(String t) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(t)));
+  }
+
+  void _verPortadas(List<Map<String, dynamic>> shown) {
+    final items = <DiscoItem>[];
+    for (final a in shown) {
+      final artista = '${a['artista']}';
+      for (final al in ((a['albumes'] as List?) ?? const []).whereType<Map>()) {
+        final m = al.cast<String, dynamic>();
+        final st = _own.status(artista, m);
+        if (st.$3 == 0) continue; // los discos que no tienes no se muestran
+        items.add(DiscoItem(
+          artista: artista,
+          titulo: '${m['titulo']}',
+          anio: '${m['año'] ?? ''}',
+          estado: st.$3,
+          tienes: st.$1,
+          total: st.$2,
+          vinyl: _own.vinylOf(artista, '${m['titulo']}'),
+        ));
+      }
+    }
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => DiscoPortadasScreen(items: items)));
   }
 
   String get _texto => _sel.join('\n');
@@ -263,6 +309,11 @@ class _DiscografiasScreenState extends State<DiscografiasScreen> {
       appBar: AppBar(
         title: const Text('Discografías'),
         actions: [
+          IconButton(
+            tooltip: 'Ver portadas de lo que tengo',
+            icon: const Icon(Icons.grid_view),
+            onPressed: () => _verPortadas(shown),
+          ),
           PopupMenuButton<String>(
             tooltip: 'Lista para Spotify',
             icon: const Icon(Icons.playlist_add),
@@ -362,11 +413,11 @@ class _ArtistTile extends StatelessWidget {
 
   List<String> _faltan(String artista, Map<String, dynamic> al) => [
         for (final t in ((al['temas'] as List?) ?? const []))
-          if (!(own.hasTrack(artista, '$t') || own.hasAlbum(artista, '${al['titulo']}'))) '$t',
+          if (!(own.hasTrack(artista, '$t') || own.hasAlbumFull(artista, al) || own._enAgente(al, '$t'))) '$t',
       ];
 
   Widget _tema(String artista, Map<String, dynamic> al, int i, String t) {
-    final tiene = own.hasTrack(artista, t) || own.hasAlbum(artista, '${al['titulo']}');
+    final tiene = own.hasTrack(artista, t) || own.hasAlbumFull(artista, al) || own._enAgente(al, t);
     final key = '$artista – $t';
     return ListTile(
       dense: true,
@@ -387,6 +438,32 @@ class _ArtistTile extends StatelessWidget {
               ]),
             ),
       onTap: tiene ? null : () => onToggle(key, !sel.contains(key)),
+    );
+  }
+
+  Widget _lead(String artista, Map<String, dynamic> al) {
+    final st = own.status(artista, al).$3;
+    if (st == 0) return _icono(0);
+    return SizedBox(
+      width: 46,
+      height: 46,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: DiscoThumb(artista: artista, titulo: '${al['titulo']}', vinyl: own.vinylOf(artista, '${al['titulo']}'), cacheWidth: 140),
+          ),
+        ),
+        Positioned(
+          right: -4,
+          bottom: -4,
+          child: Container(
+            decoration: const BoxDecoration(color: Color(0xFF17171C), shape: BoxShape.circle),
+            padding: const EdgeInsets.all(1),
+            child: st == 2 ? const Icon(Icons.check_circle, color: _verde, size: 16) : const Icon(Icons.circle, color: _amarillo, size: 11),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -426,7 +503,7 @@ class _ArtistTile extends StatelessWidget {
         for (final al in albums)
           ExpansionTile(
             tilePadding: const EdgeInsets.only(left: 24, right: 16),
-            leading: _icono(own.status(artista, al).$3),
+            leading: _lead(artista, al),
             title: Text('${al['titulo']}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14)),
             subtitle: Text('${al['año'] ?? ''}${al['tipo'] == 'ep' ? ' · EP' : al['tipo'] == 'single' ? ' · single' : ''}${own.status(artista, al).$3 == 1 ? ' · tienes ${own.status(artista, al).$1} de ${own.status(artista, al).$2} temas' : ''}', style: const TextStyle(fontSize: 11)),
             children: [

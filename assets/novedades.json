@@ -1,5 +1,137 @@
 [
  {
+  "v": "4.60",
+  "titulo": "Visualizador sobre la portada",
+  "agrega": [
+   "Reproductor clásico, menú ≡ → «Visualizador sobre la portada»: portada descubierta por el espectro, barras transparentes (colores clásicos, un color a elección o los de la portada), portada con barras en negativo y arte de texto",
+   "Arte de texto: reacciona al dedo con ondas como una gota de agua y al ritmo de los graves; tamaño Liviano/Normal/Detallado y pantalla completa (si se traba, baja la calidad)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.59",
+  "titulo": "Analizador de espectro real",
+  "agrega": [
+   "Reproductor clásico: el analizador de barras junto al tiempo ahora usa el espectro real del audio (graves a agudos)",
+   "Menú ≡ → «Analizador de espectro grande»: 32 barras con picos, del tamaño de la lista"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.58",
+  "titulo": "Reproductor clásico: menú de herramientas",
+  "agrega": [
+   "Menú ≡ en el reproductor clásico: ecualizador gráfico grande (ocupa el lugar de la lista), portada, información completa y letras, y editar disco y herramientas (como los otros reproductores)",
+   "El agente de datos usa IA gratuita (GitHub Models) para decidir dudas entre fuentes; si no está seguro, queda en Dudas"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.57",
+  "titulo": "Reproductor clásico",
+  "agrega": [
+   "Nuevo reproductor «Reproductor clásico» (icono de notebook 3D en Reproductores): tres ventanas de metal con reproductor, ecualizador de 10 bandas y lista de temas; botón para ver la portada",
+   "Las 10 perillas del ecualizador se reparten entre las bandas reales de tu teléfono",
+   "Discografías: los álbumes con solo algunos temas sueltos se ven como parciales"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.56",
+  "titulo": "Discografías: discos incompletos",
+  "agrega": [
+   "Si solo tienes algunos temas sueltos de un disco, aparece como parcial y marca solo esos temas (datos del agente de discografías)"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.55",
+  "titulo": "Audio MP4 y ahorro de espacio",
+  "agrega": [
+   "Reconoce y reproduce archivos .mp4 de audio, como los .m4a",
+   "Centro de agentes → Ejecutar: «Reducir espacio». Convierte FLAC de alta resolución y WAV a FLAC normal; por defecto solo prueba y muestra cuántos GB ahorrarías"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.54",
+  "titulo": "Portadas en las discografías",
+  "agrega": [
+   "Discografías: cada disco que tienes muestra su portada; los de temas sueltos, la portada del disco con el conteo (3/12)",
+   "Botón de cuadrícula: portadas de todo lo que tienes, con zoom por pellizco (cambia el tamaño) y visor con portada y contraportada",
+   "Los discos que no tienes no se muestran",
+   "Acerca de: enlaces a cada agente (pestaña Actions) con lo que hace cada uno"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.53",
+  "titulo": "Clasificar por idioma",
+  "agrega": [
+   "Centro de agentes → Ejecutar: botón «Clasificar idioma ahora» (con opción de solo probar)",
+   "Muestra lo último que movió el agente a Español/Inglés y lo que dejó sin mover"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.52",
+  "titulo": "Sincronizar letra en la app",
+  "agrega": [
+   "En la hoja de letras, botón reloj: suena el tema y tocas AHORA al empezar cada línea",
+   "Ajuste de reacción, deshacer, y guarda Letras/<tema>.lrc en la nube y en el móvil"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.51",
+  "titulo": "Letras desde tu nube",
+  "agrega": [
+   "La letra de cada tema se lee primero de Letras/<tema>.lrc o .txt de la nube y se copia al móvil (sirve sin internet)",
+   "Un .lrc subido desde LRC Studio, el ZIP o los agentes se ve sincronizado con la música"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.50",
+  "titulo": "Información: copiar letras y autoguardado",
+  "agrega": [
+   "Las letras se pueden seleccionar y copiar (botón Copiar)",
+   "Los cambios en la ficha se guardan solos en la nube a los 2 s y al salir",
+   "Botón nube: guarda y pide al agente que atienda ese disco primero"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.49",
+  "titulo": "Letras: aviso corregido",
+  "agrega": [
+   "Si un disco figura «Falta: letras» pero la letra existe, la app la guarda en la nube y quita el aviso"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.48",
+  "titulo": "Walkman acostado",
+  "agrega": [
+   "El Walkman se ve horizontal y más pequeño con el teléfono en vertical",
+   "Carretes que giran visiblemente al reproducir y más rápido al avanzar o rebobinar"
+  ],
+  "quita": [
+   "Pantalla horizontal de 4.47"
+  ]
+ },
+ {
+  "v": "4.47",
+  "titulo": "Walkman en horizontal",
+  "agrega": [
+   "Reproductor Walkman en pantalla horizontal",
+   "Carretes grandes que giran al reproducir; el rollo se vacía y se llena según avanza"
+  ],
+  "quita": [
+   "Ventana pequeña de la foto del Walkman"
+  ]
+ },
+ {
   "v": "4.46",
   "titulo": "Sin resolver: solo datos para Gemini",
   "agrega": [

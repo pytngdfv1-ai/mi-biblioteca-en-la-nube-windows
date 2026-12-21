@@ -150,6 +150,8 @@ class _HomeScreenState extends State<HomeScreen> {
             () => _push(ModeScreen(store: widget.store, mode: PlayMode.walkman))),
         MenuRingItem('Reproductor CD', 'Disco con tu portada girando', MenuIconKind.cd, 'cd',
             () => _push(ModeScreen(store: widget.store, mode: PlayMode.cd))),
+        MenuRingItem('Reproductor clásico', 'Notebook con ecualizador de 10 bandas', MenuIconKind.deck, 'notebook',
+            () => _push(ModeScreen(store: widget.store, mode: PlayMode.classic))),
       ]));
 
   void _libraries() => _push(MenuRingScreen(title: 'Bibliotecas', items: [

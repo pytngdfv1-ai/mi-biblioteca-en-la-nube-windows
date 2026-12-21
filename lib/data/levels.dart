@@ -9,5 +9,9 @@ class Levels {
   static bool real = false;
   static bool get live => false;
 
+  /// Espectro real: en Windows no hay; queda vacío y liveFft en false (las pantallas simulan).
+  static final ValueNotifier<List<double>> bands = ValueNotifier<List<double>>(const []);
+  static bool get liveFft => false;
+
   static Future<void> init(AudioPlayer p) async {}
 }

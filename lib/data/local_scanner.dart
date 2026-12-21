@@ -17,7 +17,7 @@ class LocalException implements Exception {
 /// Lee una carpeta del equipo. Solo toma álbumes completos:
 /// Artista/Álbum/temas (con al menos [LibrarySettings.minTracks] temas).
 class LocalScanner {
-  static const _audioExt = ['.flac', '.mp3', '.m4a', '.ogg', '.opus', '.wav', '.aac'];
+  static const _audioExt = ['.flac', '.mp3', '.m4a', '.mp4', '.ogg', '.opus', '.wav', '.aac'];
   static const _imageExt = ['.jpg', '.jpeg', '.png', '.webp'];
 
   String diagnostic = '';

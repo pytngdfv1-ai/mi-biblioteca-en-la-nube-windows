@@ -16,7 +16,7 @@ class MalUbicadosScreen extends StatefulWidget {
 }
 
 class _MalUbicadosScreenState extends State<MalUbicadosScreen> {
-  static const _audio = ['.flac', '.mp3', '.m4a', '.ogg', '.opus', '.wav', '.aac'];
+  static const _audio = ['.flac', '.mp3', '.m4a', '.mp4', '.ogg', '.opus', '.wav', '.aac'];
   late final KoofrClient _c = KoofrClient(widget.acc);
   List<Map<String, dynamic>> _items = [];
   final Set<String> _sel = {};

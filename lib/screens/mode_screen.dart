@@ -41,6 +41,7 @@ class _ModeScreenState extends State<ModeScreen> {
         PlayMode.ipod => 'iPod',
         PlayMode.walkman => 'Walkman',
         PlayMode.cd => 'Reproductor CD',
+        PlayMode.classic => 'Reproductor clásico',
       };
 
   @override

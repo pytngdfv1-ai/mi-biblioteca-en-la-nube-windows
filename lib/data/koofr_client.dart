@@ -57,7 +57,7 @@ class KoofrClient {
   /// Resumen de lo que se vio en la carpeta (para diagnóstico).
   String diagnostic = '';
 
-  static const _audioExt = ['.flac', '.mp3', '.m4a', '.ogg', '.opus', '.wav', '.aac'];
+  static const _audioExt = ['.flac', '.mp3', '.m4a', '.mp4', '.ogg', '.opus', '.wav', '.aac'];
   static const _imageExt = ['.jpg', '.jpeg', '.png', '.webp'];
   static const _maxDepth = 6;
   static const _maxDirs = 1500;
