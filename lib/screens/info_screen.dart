@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../data/album_json.dart';
+import '../data/agent_request.dart';
 import '../data/completados.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -52,6 +53,7 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
   List<String> _sinLetra = []; // temas que aún no tienen letra en la nube (tras «Completar»)
   bool _loading = true;
   bool _dirty = false;
+  Timer? _auto;
   bool _saving = false;
 
   Vinyl get v => widget.vinyl;
@@ -61,7 +63,15 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     for (final f in _fields) {
-      _ctl[f.$1] = TextEditingController()..addListener(() => _dirty = true);
+      _ctl[f.$1] = TextEditingController()
+        ..addListener(() {
+          _dirty = true;
+          _auto?.cancel();
+          // Autoguardado: 2 s después del último cambio se sube a la nube (sin tocar «Guardar»).
+          _auto = Timer(const Duration(seconds: 2), () {
+            if (mounted && _dirty && !_saving && _aj != null) _save(silent: true);
+          });
+        });
       _nodes[f.$1] = FocusNode();
       _keys[f.$1] = GlobalKey();
     }
@@ -72,6 +82,8 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _auto?.cancel();
+    if (_dirty && _aj != null) unawaited(_save(silent: true)); // al salir no se pierde nada
     WidgetsBinding.instance.removeObserver(this);
     for (final c in _ctl.values) {
       c.dispose();
@@ -101,6 +113,21 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
     if (jy > 0 && jy != v.year) await widget.store?.setMeta(v.id, year: jy);
     if (mounted) setState(() => _loading = false);
     WidgetsBinding.instance.addPostFrameCallback((_) => _goFocus());
+    unawaited(_sincronizarLetras());
+  }
+
+  static final Set<String> _letrasIntentadas = {};
+
+  /// «Falta: letras» salía aunque la letra se viera (se lee en línea pero no estaba guardada en la nube).
+  /// Si el disco figura sin letras, se buscan y se guardan en la nube una vez por sesión; el aviso se corrige solo.
+  Future<void> _sincronizarLetras() async {
+    final l = (_j['archivos'] as Map?)?['letras'] as Map?;
+    final sin = l != null && ((l['sincronizadas'] ?? 0) as num) + ((l['texto'] ?? 0) as num) == 0;
+    if (_aj == null || !sin || _todoInstr || !_letrasIntentadas.add(v.id)) return;
+    final n = await _guardarLetras();
+    if (mounted && n > 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Letras sincronizadas: $n')));
+    }
   }
 
   String k0(dynamic x) => _asText(x);
@@ -190,9 +217,9 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
     await Completados.add(_ctl['artista']!.text.trim(), _ctl['titulo']!.text.trim(), lleno, const ['Datos pegados'], true);
   }
 
-  Future<void> _save() async {
+  Future<void> _save({bool silent = false}) async {
     if (_aj == null) return;
-    setState(() => _saving = true);
+    if (!silent) setState(() => _saving = true);
     final ch = <String, dynamic>{
       'titulo': _ctl['titulo']!.text.trim(),
       'album': _ctl['album']!.text.trim(),
@@ -220,8 +247,15 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
     }
     if (mounted) {
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+      if (!silent || !msg.startsWith('Guardado')) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
     }
+  }
+
+  /// Botón «commit»: guarda ya en la nube y le pide al agente que atienda este disco primero.
+  Future<void> _guardarYPedir() async {
+    if (_dirty) await _save(silent: true);
+    final m = await AgentRequest.pedirDisco(v);
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
   }
 
   List<String> get _falta {
@@ -692,14 +726,25 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
           builder: (_, s) {
             final l = s.data;
             return ListView(controller: sc, padding: const EdgeInsets.all(20), children: [
-              Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+              Row(children: [
+                Expanded(child: SelectableText(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800))),
+                if (l != null && !l.isEmpty)
+                  IconButton(
+                    tooltip: 'Copiar letra',
+                    icon: const Icon(Icons.copy),
+                    onPressed: () async {
+                      await Clipboard.setData(ClipboardData(text: l.plain.isNotEmpty ? l.plain : l.synced.map((e) => e.text).join('\n')));
+                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Letra copiada')));
+                    },
+                  ),
+              ]),
               const SizedBox(height: 12),
               if (s.connectionState != ConnectionState.done)
                 const Center(child: CircularProgressIndicator())
               else if (l == null || l.isEmpty)
                 const Text('Sin letra disponible para este tema.')
               else
-                Text(l.plain.isNotEmpty ? l.plain : l.synced.map((e) => e.text).join('\n'), style: const TextStyle(height: 1.5, fontSize: 15)),
+                SelectableText(l.plain.isNotEmpty ? l.plain : l.synced.map((e) => e.text).join('\n'), style: const TextStyle(height: 1.5, fontSize: 15)),
             ]);
           },
         ),
@@ -733,6 +778,8 @@ class _InfoScreenState extends State<InfoScreen> with WidgetsBindingObserver {
       appBar: AppBar(
         title: const Text('Información'),
         actions: [
+          if (_aj != null)
+            IconButton(tooltip: 'Guardar y pedir al agente ya', icon: const Icon(Icons.cloud_upload_outlined), onPressed: _saving ? null : _guardarYPedir),
           if (_aj != null)
             TextButton.icon(
               onPressed: (_dirty && !_saving) ? _save : null,

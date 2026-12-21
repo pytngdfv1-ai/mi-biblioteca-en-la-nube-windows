@@ -1,5 +1,45 @@
 [
  {
+  "v": "4.50",
+  "titulo": "Información: copiar letras y autoguardado",
+  "agrega": [
+   "Las letras se pueden seleccionar y copiar (botón Copiar)",
+   "Los cambios en la ficha se guardan solos en la nube a los 2 s y al salir",
+   "Botón nube: guarda y pide al agente que atienda ese disco primero"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.49",
+  "titulo": "Letras: aviso corregido",
+  "agrega": [
+   "Si un disco figura «Falta: letras» pero la letra existe, la app la guarda en la nube y quita el aviso"
+  ],
+  "quita": []
+ },
+ {
+  "v": "4.48",
+  "titulo": "Walkman acostado",
+  "agrega": [
+   "El Walkman se ve horizontal y más pequeño con el teléfono en vertical",
+   "Carretes que giran visiblemente al reproducir y más rápido al avanzar o rebobinar"
+  ],
+  "quita": [
+   "Pantalla horizontal de 4.47"
+  ]
+ },
+ {
+  "v": "4.47",
+  "titulo": "Walkman en horizontal",
+  "agrega": [
+   "Reproductor Walkman en pantalla horizontal",
+   "Carretes grandes que giran al reproducir; el rollo se vacía y se llena según avanza"
+  ],
+  "quita": [
+   "Ventana pequeña de la foto del Walkman"
+  ]
+ },
+ {
   "v": "4.46",
   "titulo": "Sin resolver: solo datos para Gemini",
   "agrega": [
